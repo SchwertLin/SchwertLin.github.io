@@ -1,0 +1,367 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="author" content="Schwertlilien"/><meta name="keyword"/><meta name="description" content="我问，AI答  RLHF(FT-LM with RL) 预训练一个语言模型LM (作为$\pi_{base}$) 用我们新的基于人类反馈的数据训练奖励模型RM(为后面RL-FT做准备) 用RL微调LM  RM相关—训练好了就fixedQ：Reward Model(RM)的结构？ A：可以是另外一个经过FT的LM，也可以是根据偏好数据从头开始训练的LM。结构和LM一致，只是最后一层FFN更换成ou">
+<meta property="og:type" content="article">
+<meta property="og:title" content="大模型QA">
+<meta property="og:url" content="https://schwertlin.github.io/2026/04/11/2026-4-11/index.html">
+<meta property="og:site_name" content="Schwertlilien">
+<meta property="og:description" content="我问，AI答  RLHF(FT-LM with RL) 预训练一个语言模型LM (作为$\pi_{base}$) 用我们新的基于人类反馈的数据训练奖励模型RM(为后面RL-FT做准备) 用RL微调LM  RM相关—训练好了就fixedQ：Reward Model(RM)的结构？ A：可以是另外一个经过FT的LM，也可以是根据偏好数据从头开始训练的LM。结构和LM一致，只是最后一层FFN更换成ou">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://raw.githubusercontent.com/SchwertLin/Pic/main/imgimage-20260411174143270.png">
+<meta property="article:published_time" content="2026-04-11T03:36:48.000Z">
+<meta property="article:modified_time" content="2026-04-14T02:18:08.618Z">
+<meta property="article:author" content="Schwertlilien">
+<meta property="article:tag" content="大模型">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/SchwertLin/Pic/main/imgimage-20260411174143270.png"><title>大模型QA - Schwertlilien - -----personal blog-----</title><link rel="shortcut icon" href="/img/site-icon.png"><link rel="stylesheet" href="/css/style.css?v=reading-stats-1" id="dm-light"/>
+<link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+<script src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" async></script>
+<meta name="generator" content="Hexo 7.3.0"></head><body><header><div class="top-nav" ondblclick="scrollToTop()"><div class="nav-info"><div class="nav-icon"><img id="nav-icon" src="/img/site-icon.png"/></div><div class="nav-title"><a id="nav-title" href="/" title="主页">Schwertlilien</a></div></div><div class="nav-ribbon"><div class="top-menu-expanded"><a class="top-menu-item" href="/archives"><span>归档</span></a><a class="top-menu-item" href="/categories"><span>分类</span></a><a class="top-menu-item" href="/tags"><span>标签</span></a><a class="top-menu-item" href="/popular/"><span>热门</span></a><a class="top-menu-item" href="/about"><span>关于</span></a></div><div class="top-search" onclick="toggleSearchWindow()"><div id="top-search-btn" title="搜索"><i class="icon fa-solid fa-magnifying-glass"></i><span>搜索</span></div></div><div id="top-menu-btn" onclick="openTopMenu()" title="打开菜单"><i class="fa-solid fa-bars fa-lg"></i></div></div></div></header><div id="top-menu-hidden"><div class="menu-hidden-content"><div class="menu-hidden-nav"><a class="menu-hidden-item" href="/archives"><i class="fa-solid fa-box-archive fa-sm"></i><span>归档</span></a><a class="menu-hidden-item" href="/categories"><i class="fa-regular fa-folder-open fa-sm"></i><span>分类</span></a><a class="menu-hidden-item" href="/tags"><i class="fa-solid fa-tags fa-sm"></i><span>标签</span></a><a class="menu-hidden-item" href="/popular/"><i class="fa-solid fa-paw fa-sm"></i><span>热门</span></a><a class="menu-hidden-item" href="/about"><i class="fa-solid fa-paw fa-sm"></i><span>关于</span></a></div></div><div class="menu-hidden-blank" onclick="closeTopMenu()"></div></div>
+<div class="blog-info"><div class="blog-pic"><img id="blog-pic" src="/img/site-icon.png"/></div><div class="blog-title"><i class="fa-solid fa-paw fa-2xs fa-rotate-by"></i><span>Schwertlilien</span><i class="fa-solid fa-paw fa-2xs fa-rotate-by"></i></div><div class="blog-desc">As a recoder: notes and ideas.</div></div><div class="main"><div class="main-content"><article class="post"><div class="post-title"><h1><i class="fa-solid fa-paw"></i>大模型QA</h1></div><div class="post-info"><div class="post-info-first-line"><div class="post-date"><i class="icon fa-regular fa-calendar-plus" title="发布日期"></i><time class="publish-time">2026-04-11</time><i class="icon fa-regular fa-calendar-check" title="更新日期"></i><time class="update-time">2026-04-14</time></div>
+<div class="post-categories"><i class="icon fa-regular fa-folder-open" title="分类"></i><a class="post-category" href="/categories/%E9%9D%A2%E7%BB%8F/">面经</a></div>
+<div class="post-tags"><i class="icon fa-solid fa-tags" title="标签"></i><a class="post-tag" href="/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B/">大模型</a></div></div><div class="post-info-second-line"><div class="post-copyright"><i class="icon fa-brands fa-creative-commons" title="版权声明"></i><span>版权声明: </span><a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans" title="CC BY-NC-ND 4.0">署名-非商业性使用-禁止演绎 4.0</a></div>
+<div class="post-word-count"><i class="icon fa-solid fa-pen-to-square"></i><span>全文约2.8K字</span></div><div class="pageview-post article-views-live" data-url="https://schwertlin.github.io/2026/04/11/2026-4-11/" data-api="https://bsz.iirose.cn/api"><i class="icon fa-regular fa-eye"></i><span>阅读量：</span><span class="article-views-value">0</span><span class="article-views-status" role="status" aria-live="polite"></span><noscript>（需要启用 JavaScript 才能更新）</noscript></div></div></div><div class="post-content"><blockquote>
+<p>我问，AI答</p>
+</blockquote>
+<h1 id="RLHF-FT-LM-with-RL"><a href="#RLHF-FT-LM-with-RL" class="headerlink" title="RLHF(FT-LM with RL)"></a>RLHF(FT-LM with RL)</h1><ol>
+<li>预训练一个语言模型LM (作为$\pi_{base}$)</li>
+<li>用我们新的基于人类反馈的数据训练奖励模型RM(为后面RL-FT做准备)</li>
+<li>用RL微调LM</li>
+</ol>
+<h2 id="RM相关—训练好了就fixed"><a href="#RM相关—训练好了就fixed" class="headerlink" title="RM相关—训练好了就fixed"></a>RM相关—训练好了就fixed</h2><p>Q：Reward Model(RM)的结构？</p>
+<p>A：可以是另外一个经过FT的LM，也可以是根据偏好数据从头开始训练的LM。结构和LM一致，只是最后一层FFN更换成output_dim=1。</p>
+<p>Q：RM的输入输出？</p>
+<p>A：输入：<code>[Prompt] [SEP] [Response] [EOS]</code>（提示 + 回答拼起来）/输出：一个标量 <code>r = R(x, y)</code>，代表 “这个回答好不好”</p>
+<p>Q：RM的训练数据？</p>
+<p>A：聚合问答数据用于训练RM。数据是从预定义的Dataset中采样生成的提示-生成对。这个数据就是“HF”的部分：给一个prompt(问题)，让预训练LM生成不同的回答，让人工筛选/rank。得到三元组：(Prompt, $y_{chosen}$=更好的回答, $y_{rejected}$=更差的回答)</p>
+<p>Q：RM的训练目标/loss func？</p>
+<p>A： <strong>Pairwise Ranking Loss（成对排序损失）</strong>。</p>
+<script type="math/tex; mode=display">
+\min Loss = - log( \sigma( R(x,y_{chosen}) − R(x,y_{rejected}) ) )</script><p>$\sigma$是 sigmoid，把分数差变成 0~1 概率。</p>
+<p>Q：基于上面的loss，为什么要进行成对排序而不是回归MSE？</p>
+<p>A：(i) 人类很难给出<strong>绝对分数</strong>，但很容易做<strong>相对比较</strong>；(ii) 排序任务更稳定、噪声更小、泛化更强；(iii)回归容易受分数尺度影响，训练不稳定。</p>
+<h2 id="RL微调LM-PPO"><a href="#RL微调LM-PPO" class="headerlink" title="RL微调LM(PPO)"></a>RL微调LM(PPO)</h2><p>Proximal Policy Optimization (PPO) 属于 Trust Region Optimization (TRO) 信赖域优化。TRO使用梯度约束确保更新步骤不会破坏学习过程的稳定性。PPO 是 TRPO 的简化近似版，用 clipping（裁剪） 或 自适应 KL 惩罚来间接实现类似的约束效果，但不是严格的信任区域 / 梯度约束。</p>
+<p><img src="https://raw.githubusercontent.com/SchwertLin/Pic/main/imgimage-20260411174143270.png" alt="image-20260411174143270"></p>
+<h2 id="相关问题"><a href="#相关问题" class="headerlink" title="相关问题"></a>相关问题</h2><h3 id="1-讲一下-RLHF-的完整流程（必问）"><a href="#1-讲一下-RLHF-的完整流程（必问）" class="headerlink" title="1. 讲一下 RLHF 的完整流程（必问）"></a>1. 讲一下 RLHF 的完整流程（必问）</h3><p>答：<br>RLHF 分为三步：</p>
+<ol>
+<li><strong>SFT 监督微调</strong>：让基础 LM 学会遵循指令、正常对话。</li>
+<li><strong>RM 奖励模型训练</strong>：用人类对不同回复的偏好对比数据，训练一个打分模型。</li>
+<li><strong>PPO 强化学习微调</strong>：以 RM 分数为奖励，用 PPO 优化 LM，同时加 KL 惩罚防止生成崩坏。</li>
+</ol>
+<h3 id="2-为什么要先做-SFT，不直接-RL？"><a href="#2-为什么要先做-SFT，不直接-RL？" class="headerlink" title="2. 为什么要先做 SFT，不直接 RL？"></a>2. 为什么要先做 SFT，不直接 RL？</h3><ul>
+<li>预训练模型<strong>不会对话、不听指令</strong>，直接 RL 极难收敛；</li>
+<li>SFT 提供一个<strong>稳定、合理的初始化策略</strong>，让 RL 从靠谱起点开始优化；</li>
+<li>没有 SFT，RM 打分也没有意义，模型会乱生成。</li>
+</ul>
+<h3 id="3-RM-是什么结构？怎么训练？"><a href="#3-RM-是什么结构？怎么训练？" class="headerlink" title="3. RM 是什么结构？怎么训练？"></a>3. RM 是什么结构？怎么训练？</h3><ul>
+<li>RM = <strong>SFT-LM + 最后一层替换为 Linear(hidden_size → 1)</strong>；</li>
+<li>输入是 prompt+response，输出一个标量分数；</li>
+<li>用<strong>成对排序损失</strong>：<code>loss = -log σ(R(chosen) - R(rejected))</code>；</li>
+<li>训练目标是让模型给人类更喜欢的回答打更高分。</li>
+</ul>
+<h3 id="4-为什么-RM-用成对排序，不用回归？"><a href="#4-为什么-RM-用成对排序，不用回归？" class="headerlink" title="4. 为什么 RM 用成对排序，不用回归？"></a>4. 为什么 RM 用成对排序，不用回归？</h3><ul>
+<li>人类很难给出<strong>绝对分数</strong>，但很容易做<strong>相对比较</strong>；</li>
+<li>排序任务更稳定、噪声更小、泛化更强；</li>
+<li>回归容易受分数尺度影响，训练不稳定。</li>
+</ul>
+<h3 id="5-PPO-里为什么要加-KL-散度惩罚？"><a href="#5-PPO-里为什么要加-KL-散度惩罚？" class="headerlink" title="5. PPO 里为什么要加 KL 散度惩罚？"></a>5. PPO 里为什么要加 KL 散度惩罚？</h3><ul>
+<li>防止 LM 为了高分<strong>疯狂钻空子</strong>（胡说、重复、极端话术）；</li>
+<li>保证生成内容<strong>不离谱、不偏离语义</strong>；</li>
+<li>让策略更新更平滑，训练更稳定。</li>
+</ul>
+<h3 id="6-PPO-里面的-Actor、Critic、Reference-模型分别是什么？"><a href="#6-PPO-里面的-Actor、Critic、Reference-模型分别是什么？" class="headerlink" title="6. PPO 里面的 Actor、Critic、Reference 模型分别是什么？"></a>6. PPO 里面的 Actor、Critic、Reference 模型分别是什么？</h3><ul>
+<li><strong>Actor</strong>：正在被优化的语言模型（策略网络）；</li>
+<li><strong>Critic</strong>：价值网络，预测状态价值，用来计算优势函数；</li>
+<li><strong>Reference</strong>：SFT 模型的冻结副本，用来计算 KL 散度。</li>
+</ul>
+<h3 id="7-PPO-的-clipped-objective-是什么？为什么要-clip？"><a href="#7-PPO-的-clipped-objective-是什么？为什么要-clip？" class="headerlink" title="7. PPO 的 clipped objective 是什么？为什么要 clip？"></a>7. PPO 的 clipped objective 是什么？为什么要 clip？</h3><p>简单版面试答法：<br>PPO 用重要性采样计算策略更新，clip 是为了<strong>限制每一步更新幅度</strong>，防止策略更新太大导致训练崩溃，让强化学习更稳定。</p>
+<h3 id="8-RLHF-常见问题-失败模式有哪些？"><a href="#8-RLHF-常见问题-失败模式有哪些？" class="headerlink" title="8. RLHF 常见问题/失败模式有哪些？"></a>8. RLHF 常见问题/失败模式有哪些？</h3><ul>
+<li>奖励<strong>钻漏洞</strong>（reward hacking）；</li>
+<li>生成重复、空洞、套话；</li>
+<li>事实性下降，胡说八道；</li>
+<li>模式崩溃，输出退化；</li>
+<li>训练不稳定，loss 震荡。</li>
+</ul>
+<h2 id="9-怎么解决-reward-hacking？"><a href="#9-怎么解决-reward-hacking？" class="headerlink" title="9. 怎么解决 reward hacking？"></a>9. 怎么解决 reward hacking？</h2><ul>
+<li>加强 KL 惩罚；</li>
+<li>改进 RM，增加更细的偏好维度；</li>
+<li>加入<strong>规则约束、安全奖励</strong>；</li>
+<li>增大参考模型约束，限制生成空间。</li>
+</ul>
+<h3 id="10-DPO-为什么比-RLHF-更火？（现在必问）"><a href="#10-DPO-为什么比-RLHF-更火？（现在必问）" class="headerlink" title="10. DPO 为什么比 RLHF 更火？（现在必问）"></a>10. DPO 为什么比 RLHF 更火？（现在必问）</h3><ul>
+<li>DPO 不需要训练 RM，也不需要 PPO，<strong>直接用偏好数据做对偶排序优化</strong>；</li>
+<li>更简单、更稳定、更省算力；</li>
+<li>效果不输甚至超过传统 RLHF；</li>
+<li>没有 Actor-Critic 复杂训练流程。</li>
+</ul>
+<h3 id="11-RLHF-和普通监督微调（SFT）的区别？"><a href="#11-RLHF-和普通监督微调（SFT）的区别？" class="headerlink" title="11. RLHF 和普通监督微调（SFT）的区别？"></a>11. RLHF 和普通监督微调（SFT）的区别？</h3><ul>
+<li>SFT 是<strong>模仿人类正确答案</strong>；</li>
+<li>RLHF 是<strong>最大化人类偏好</strong>，更对齐真实体验；</li>
+<li>SFT 容易保守、刻板，RLHF 更自然、更有用。</li>
+</ul>
+<h1 id="SFT"><a href="#SFT" class="headerlink" title="SFT"></a>SFT</h1><p>SFT：让LLM学会特定任务。</p>
+<p>Q：为什么RLHF中的第一步是SFT-LM？而不是直接把预训练大模型拿来使用？</p>
+<p>A：预训练大模型是学习的泛化/通用能力。拿回答问题举例，那么预训练大模型就是只会文本接龙。后面生成的文字很可能和一开始的内容没有关系。预训练目标是：给定上文，预测下一个词。它没有 “对话” 概念，不知道：什么是prompt、什么是response、什么时候该停、什么格式是对的。</p>
+<blockquote>
+<p>Prompt：解释一下 RLHF</p>
+<p>Response：RLHF 是一种方法，接下来我们谈谈深度学习，然后历史上，1956 年……</p>
+<p>然后无穷无尽——</p>
+</blockquote>
+<p>RL的奖励信号是稀疏的，PPO 只能小幅调整偏好，不能从零教会模型 “对话格式”。所以RL不能修正这个问题，这个问题要使用SFT来解决。</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th>Loss func</th>
+<th>epoch</th>
+<th>学到了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CLM语言建模损失</td>
+<td>1-3epoch</td>
+<td>指令遵循、格式对齐、对话结构、基础任务能力</td>
+</tr>
+<tr>
+<td>下一个词预测 CrossEntropy</td>
+<td>多了容易过拟合</td>
+<td>预训练模型：预测下一个词，无任务意识。</td>
+</tr>
+<tr>
+<td>只对回答部分（response）计算 loss，prompt 部分不计算。</td>
+<td>回答变死板、泛化变差。</td>
+<td>RLHF：在此基础上，人类偏好、有用性、安全性、细致的语气偏好。</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h1 id="RAG"><a href="#RAG" class="headerlink" title="RAG"></a>RAG</h1><p>Retrieval-Augmented Generation (RAG,检索增强生成)：在大模型生成回答前，<strong>先从外部知识库检索相关文档片段</strong>，把这些片段拼进 prompt 里，再让 LLM 基于检索到的内容生成答案。</p>
+<h2 id="流程"><a href="#流程" class="headerlink" title="流程"></a>流程</h2><div class="table-container">
+<table>
+<thead>
+<tr>
+<th>流程</th>
+<th>说明</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 构建知识库</strong></td>
+<td>文档（PDF/Word/ 表格 / 网页）→ 文本抽取 → 清洗</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>2. 分块（Chunking）</strong></td>
+<td>把长文档切成小片段（通常 200～1000 token）</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>3. 向量化（Embedding）</strong></td>
+<td>用 embedding 模型把每个 chunk 变成向量</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>4. 存入向量数据库</strong></td>
+<td>如 FAISS、Milvus、Chroma、Pinecone 等</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>5. 用户提问</strong></td>
+<td>Query 同样转成 embedding</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>6. 检索（Retrieval）</strong></td>
+<td>在向量库中做相似度搜索，召回 Top-K 相关片段</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>7. 构造 Prompt</strong></td>
+<td>把 “系统提示 + 检索片段 + 用户问题” 拼在一起</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>8. LLM 生成回答</strong></td>
+<td>模型只基于检索内容作答，减少瞎编</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Q：与LLM的联网搜索区别？</p>
+<p>A：联网搜索流程：用户问题 → 提取关键词 → 调用搜索引擎（Google/Bing）→ 拿到网页摘要 → <strong>把摘要拼进 prompt</strong> → 一起送给 LLM。下面是二者的不同点。</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th></th>
+<th>RAG（检索增强生成）</th>
+<th>Web Search（网页搜索）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>数据来源</strong></td>
+<td>私有知识库：PDF、文档、表格、企业数据</td>
+<td>互联网公开网页</td>
+</tr>
+<tr>
+<td><strong>数据更新</strong></td>
+<td>人工 / 脚本增量导入</td>
+<td>实时爬网、搜索引擎自动更新</td>
+</tr>
+<tr>
+<td><strong>什么时候加载</strong></td>
+<td>系统启动前 / 离线建好向量库</td>
+<td>用户提问时<strong>实时去搜</strong></td>
+</tr>
+<tr>
+<td><strong>数据规模</strong></td>
+<td>通常 GB 级别（几万～几百万文档）</td>
+<td>整个互联网（极大）</td>
+</tr>
+<tr>
+<td><strong>准确性</strong></td>
+<td>高，可控、可清洗</td>
+<td>可能有广告、低质、错误页面</td>
+</tr>
+<tr>
+<td><strong>隐私</strong></td>
+<td>完全内网，不泄露数据</td>
+<td><strong>需要把用户 query 发给搜索引擎</strong>（可能泄露用户信息）</td>
+</tr>
+<tr>
+<td><strong>典型场景</strong></td>
+<td>企业客服、法律文档、医疗知识库、私有数据</td>
+<td>问答助手查新闻、天气、实时信息</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="相关问题-1"><a href="#相关问题-1" class="headerlink" title="相关问题"></a>相关问题</h2><p>Q：RAG的检索过程</p>
+<p>Q：RAG对于任务的效果体现在？如何评估RAG的效果？</p>
+<p>Q：渐进式披露的架构下，还需要RAG吗？</p>
+<h3 id="1-分块（Chunk）怎么切？有哪些策略？"><a href="#1-分块（Chunk）怎么切？有哪些策略？" class="headerlink" title="1.  分块（Chunk）怎么切？有哪些策略？"></a>1.  分块（Chunk）怎么切？有哪些策略？</h3><p>常见策略：</p>
+<ul>
+<li>固定长度切分（简单但可能切断语义）</li>
+<li>按段落 / 章节切分</li>
+<li>按语义聚类切分（更高级）</li>
+<li>带滑动窗口（overlap）避免上下文断裂</li>
+</ul>
+<p>关键点：</p>
+<ul>
+<li>太短：信息碎片化</li>
+<li>太长： embedding 语义模糊，检索不准</li>
+</ul>
+<p>Q：RAG 中分块为什么要设置 overlap？chunk 大小怎么选择？</p>
+<p>A：</p>
+<ol>
+<li><strong>overlap 是相邻文本块之间的重叠内容</strong>，目的是避免句子、段落、完整语义被切分截断，保证信息完整性，提升检索准确性。</li>
+<li><strong>chunk 大小一般设置在 300–800 token</strong>，太短会导致语义碎片化，太长会让 embedding 语义模糊、检索精度下降。</li>
+<li><strong>overlap 通常取 chunk size 的 10%~20%</strong>（如 50–150 token），既保证语义连贯，又不会造成过多冗余。</li>
+</ol>
+<h3 id="3-向量数据库是干嘛的？"><a href="#3-向量数据库是干嘛的？" class="headerlink" title="3. 向量数据库是干嘛的？"></a>3. 向量数据库是干嘛的？</h3><p>高效存储高维向量，支持<strong>快速近似最近邻搜索（ANN）</strong>。</p>
+<p>不用自己暴力比对所有向量。</p>
+<h3 id="4-检索阶段有哪些优化？"><a href="#4-检索阶段有哪些优化？" class="headerlink" title="4. 检索阶段有哪些优化？"></a>4. 检索阶段有哪些优化？</h3><ul>
+<li>多路召回：向量检索 + 关键词检索（BM25）混合</li>
+<li>重排序（Rerank）：用小模型对召回结果精排</li>
+<li>调整 topK：一般 3～10 条</li>
+<li>query 改写：把用户口语化问题转成更适合检索的格式</li>
+<li>HyDE：（Hypothetical Document Embeddings）让 LLM 根据问题<strong>先生成一段假回答</strong>，再用这段回答去检索。</li>
+</ul>
+<h3 id="5-什么是-Rerank？为什么要用？"><a href="#5-什么是-Rerank？为什么要用？" class="headerlink" title="5. 什么是 Rerank？为什么要用？"></a>5. 什么是 Rerank？为什么要用？</h3><p>向量检索是<strong>粗排</strong>，速度快但精度一般。</p>
+<p>Rerank 模型（小模型即可）对粗排结果重新打分，提升相关性。</p>
+<blockquote>
+<p>向量召回 ≈ 海选</p>
+<p>Rerank ≈ 决赛</p>
+</blockquote>
+<h3 id="6-RAG-能完全消除幻觉吗？"><a href="#6-RAG-能完全消除幻觉吗？" class="headerlink" title="6. RAG 能完全消除幻觉吗？"></a>6. RAG 能完全消除幻觉吗？</h3><p><strong>不能，但能大幅降低。</strong></p>
+<p>如果：</p>
+<ul>
+<li>检索不到相关内容</li>
+<li>检索内容噪声大</li>
+<li>prompt 约束不强</li>
+</ul>
+<h3 id="7-怎么让-LLM-老老实实用检索内容？"><a href="#7-怎么让-LLM-老老实实用检索内容？" class="headerlink" title="7. 怎么让 LLM 老老实实用检索内容？"></a>7. 怎么让 LLM 老老实实用检索内容？</h3><p>Prompt 里加强约束：</p>
+<ul>
+<li>“只根据提供的参考资料回答”</li>
+<li>“资料中没有就说不知道”</li>
+<li>“不要使用外部知识”</li>
+</ul>
+<h3 id="8-RAG-常见失败点有哪些？"><a href="#8-RAG-常见失败点有哪些？" class="headerlink" title="8. RAG 常见失败点有哪些？"></a>8. RAG 常见失败点有哪些？</h3><ol>
+<li>Chunk 切得不合理</li>
+<li>Embedding 模型太弱</li>
+<li>检索不精准（召回不到真相关）</li>
+<li>噪声片段太多，LLM 被带偏</li>
+<li>Query 模糊、口语化太强</li>
+<li>知识库脏、重复、矛盾</li>
+<li>Prompt 没约束好</li>
+</ol>
+<h3 id="9-RAG-怎么评估效果？"><a href="#9-RAG-怎么评估效果？" class="headerlink" title="9. RAG 怎么评估效果？"></a>9. RAG 怎么评估效果？</h3><p>人工评估：相关性、忠实度（是否瞎编）、完整性</p>
+<p>自动指标：Recall@k（检索召回率）、BLEU、ROUGE、BERTScore、Faithfulness 评分</p>
+<h3 id="10-RAG-vs-Fine-tune-怎么选？"><a href="#10-RAG-vs-Fine-tune-怎么选？" class="headerlink" title="10. RAG vs Fine-tune 怎么选？"></a>10. RAG vs Fine-tune 怎么选？</h3><ul>
+<li>知识<strong>频繁更新、私有、量大</strong> → RAG</li>
+<li>任务<strong>格式固定、风格固定、能力型</strong> → Fine-tune</li>
+<li>工业界真实方案：<strong>RAG 为主，微调为辅</strong></li>
+</ul>
+<h3 id="12-什么是多层-RAG-高级-RAG？"><a href="#12-什么是多层-RAG-高级-RAG？" class="headerlink" title="12. 什么是多层 RAG / 高级 RAG？"></a>12. 什么是多层 RAG / 高级 RAG？</h3><ul>
+<li>多跳检索（复杂问题拆成多步查）</li>
+<li>召回→重排→再过滤</li>
+<li>动态选择 chunk 数量</li>
+<li>结合知识图谱</li>
+</ul>
+</div><div class="post-end"><div class="post-prev"><a href="/2026/04/11/2026-4-11%E2%80%94%E6%89%8B%E6%92%95%E9%83%A8%E5%88%86/" title="上一篇文章"><i class="fa-solid fa-chevron-left fa-lg"></i></a></div><div class="post-next"><a href="/2026/04/10/2026-4-10/" title="下一篇文章"><i class="fa-solid fa-chevron-right fa-lg"></i></a></div></div></article><div class="comment" id="comment"><script src="https://giscus.app/client.js" data-repo="SchwertLin/SwertLin_Blog_Comment" data-repo-id="R_kgDONXjrCQ" data-category="Announcements" data-category-id="DIC_kwDONXjrCc4Cky9X" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="zh-CN" crossorigin="anonymous" async="async"></script></div><div id="post-toc"><aside class="toc-aside"><div class="toc-title"><span><i class="fa-solid fa-paw"></i>目录</span></div><div class="toc-container" id="toc-body"><ol class="toc-content"><li class="toc-content-item toc-content-level-1"><a class="toc-content-link" href="#RLHF-FT-LM-with-RL"><span class="toc-content-number">1.</span> <span class="toc-content-text">RLHF(FT-LM with RL)</span></a><ol class="toc-content-child"><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#RM%E7%9B%B8%E5%85%B3%E2%80%94%E8%AE%AD%E7%BB%83%E5%A5%BD%E4%BA%86%E5%B0%B1fixed"><span class="toc-content-number">1.1.</span> <span class="toc-content-text">RM相关—训练好了就fixed</span></a></li><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#RL%E5%BE%AE%E8%B0%83LM-PPO"><span class="toc-content-number">1.2.</span> <span class="toc-content-text">RL微调LM(PPO)</span></a></li><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#%E7%9B%B8%E5%85%B3%E9%97%AE%E9%A2%98"><span class="toc-content-number">1.3.</span> <span class="toc-content-text">相关问题</span></a><ol class="toc-content-child"><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#1-%E8%AE%B2%E4%B8%80%E4%B8%8B-RLHF-%E7%9A%84%E5%AE%8C%E6%95%B4%E6%B5%81%E7%A8%8B%EF%BC%88%E5%BF%85%E9%97%AE%EF%BC%89"><span class="toc-content-number">1.3.1.</span> <span class="toc-content-text">1. 讲一下 RLHF 的完整流程（必问）</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#2-%E4%B8%BA%E4%BB%80%E4%B9%88%E8%A6%81%E5%85%88%E5%81%9A-SFT%EF%BC%8C%E4%B8%8D%E7%9B%B4%E6%8E%A5-RL%EF%BC%9F"><span class="toc-content-number">1.3.2.</span> <span class="toc-content-text">2. 为什么要先做 SFT，不直接 RL？</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#3-RM-%E6%98%AF%E4%BB%80%E4%B9%88%E7%BB%93%E6%9E%84%EF%BC%9F%E6%80%8E%E4%B9%88%E8%AE%AD%E7%BB%83%EF%BC%9F"><span class="toc-content-number">1.3.3.</span> <span class="toc-content-text">3. RM 是什么结构？怎么训练？</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#4-%E4%B8%BA%E4%BB%80%E4%B9%88-RM-%E7%94%A8%E6%88%90%E5%AF%B9%E6%8E%92%E5%BA%8F%EF%BC%8C%E4%B8%8D%E7%94%A8%E5%9B%9E%E5%BD%92%EF%BC%9F"><span class="toc-content-number">1.3.4.</span> <span class="toc-content-text">4. 为什么 RM 用成对排序，不用回归？</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#5-PPO-%E9%87%8C%E4%B8%BA%E4%BB%80%E4%B9%88%E8%A6%81%E5%8A%A0-KL-%E6%95%A3%E5%BA%A6%E6%83%A9%E7%BD%9A%EF%BC%9F"><span class="toc-content-number">1.3.5.</span> <span class="toc-content-text">5. PPO 里为什么要加 KL 散度惩罚？</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#6-PPO-%E9%87%8C%E9%9D%A2%E7%9A%84-Actor%E3%80%81Critic%E3%80%81Reference-%E6%A8%A1%E5%9E%8B%E5%88%86%E5%88%AB%E6%98%AF%E4%BB%80%E4%B9%88%EF%BC%9F"><span class="toc-content-number">1.3.6.</span> <span class="toc-content-text">6. PPO 里面的 Actor、Critic、Reference 模型分别是什么？</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#7-PPO-%E7%9A%84-clipped-objective-%E6%98%AF%E4%BB%80%E4%B9%88%EF%BC%9F%E4%B8%BA%E4%BB%80%E4%B9%88%E8%A6%81-clip%EF%BC%9F"><span class="toc-content-number">1.3.7.</span> <span class="toc-content-text">7. PPO 的 clipped objective 是什么？为什么要 clip？</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#8-RLHF-%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98-%E5%A4%B1%E8%B4%A5%E6%A8%A1%E5%BC%8F%E6%9C%89%E5%93%AA%E4%BA%9B%EF%BC%9F"><span class="toc-content-number">1.3.8.</span> <span class="toc-content-text">8. RLHF 常见问题&#x2F;失败模式有哪些？</span></a></li></ol></li><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#9-%E6%80%8E%E4%B9%88%E8%A7%A3%E5%86%B3-reward-hacking%EF%BC%9F"><span class="toc-content-number">1.4.</span> <span class="toc-content-text">9. 怎么解决 reward hacking？</span></a><ol class="toc-content-child"><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#10-DPO-%E4%B8%BA%E4%BB%80%E4%B9%88%E6%AF%94-RLHF-%E6%9B%B4%E7%81%AB%EF%BC%9F%EF%BC%88%E7%8E%B0%E5%9C%A8%E5%BF%85%E9%97%AE%EF%BC%89"><span class="toc-content-number">1.4.1.</span> <span class="toc-content-text">10. DPO 为什么比 RLHF 更火？（现在必问）</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#11-RLHF-%E5%92%8C%E6%99%AE%E9%80%9A%E7%9B%91%E7%9D%A3%E5%BE%AE%E8%B0%83%EF%BC%88SFT%EF%BC%89%E7%9A%84%E5%8C%BA%E5%88%AB%EF%BC%9F"><span class="toc-content-number">1.4.2.</span> <span class="toc-content-text">11. RLHF 和普通监督微调（SFT）的区别？</span></a></li></ol></li></ol></li><li class="toc-content-item toc-content-level-1"><a class="toc-content-link" href="#SFT"><span class="toc-content-number">2.</span> <span class="toc-content-text">SFT</span></a></li><li class="toc-content-item toc-content-level-1"><a class="toc-content-link" href="#RAG"><span class="toc-content-number">3.</span> <span class="toc-content-text">RAG</span></a><ol class="toc-content-child"><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#%E6%B5%81%E7%A8%8B"><span class="toc-content-number">3.1.</span> <span class="toc-content-text">流程</span></a></li><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#%E7%9B%B8%E5%85%B3%E9%97%AE%E9%A2%98-1"><span class="toc-content-number">3.2.</span> <span class="toc-content-text">相关问题</span></a><ol class="toc-content-child"><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#1-%E5%88%86%E5%9D%97%EF%BC%88Chunk%EF%BC%89%E6%80%8E%E4%B9%88%E5%88%87%EF%BC%9F%E6%9C%89%E5%93%AA%E4%BA%9B%E7%AD%96%E7%95%A5%EF%BC%9F"><span class="toc-content-number">3.2.1.</span> <span class="toc-content-text">1.  分块（Chunk）怎么切？有哪些策略？</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#3-%E5%90%91%E9%87%8F%E6%95%B0%E6%8D%AE%E5%BA%93%E6%98%AF%E5%B9%B2%E5%98%9B%E7%9A%84%EF%BC%9F"><span class="toc-content-number">3.2.2.</span> <span class="toc-content-text">3. 向量数据库是干嘛的？</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#4-%E6%A3%80%E7%B4%A2%E9%98%B6%E6%AE%B5%E6%9C%89%E5%93%AA%E4%BA%9B%E4%BC%98%E5%8C%96%EF%BC%9F"><span class="toc-content-number">3.2.3.</span> <span class="toc-content-text">4. 检索阶段有哪些优化？</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#5-%E4%BB%80%E4%B9%88%E6%98%AF-Rerank%EF%BC%9F%E4%B8%BA%E4%BB%80%E4%B9%88%E8%A6%81%E7%94%A8%EF%BC%9F"><span class="toc-content-number">3.2.4.</span> <span class="toc-content-text">5. 什么是 Rerank？为什么要用？</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#6-RAG-%E8%83%BD%E5%AE%8C%E5%85%A8%E6%B6%88%E9%99%A4%E5%B9%BB%E8%A7%89%E5%90%97%EF%BC%9F"><span class="toc-content-number">3.2.5.</span> <span class="toc-content-text">6. RAG 能完全消除幻觉吗？</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#7-%E6%80%8E%E4%B9%88%E8%AE%A9-LLM-%E8%80%81%E8%80%81%E5%AE%9E%E5%AE%9E%E7%94%A8%E6%A3%80%E7%B4%A2%E5%86%85%E5%AE%B9%EF%BC%9F"><span class="toc-content-number">3.2.6.</span> <span class="toc-content-text">7. 怎么让 LLM 老老实实用检索内容？</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#8-RAG-%E5%B8%B8%E8%A7%81%E5%A4%B1%E8%B4%A5%E7%82%B9%E6%9C%89%E5%93%AA%E4%BA%9B%EF%BC%9F"><span class="toc-content-number">3.2.7.</span> <span class="toc-content-text">8. RAG 常见失败点有哪些？</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#9-RAG-%E6%80%8E%E4%B9%88%E8%AF%84%E4%BC%B0%E6%95%88%E6%9E%9C%EF%BC%9F"><span class="toc-content-number">3.2.8.</span> <span class="toc-content-text">9. RAG 怎么评估效果？</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#10-RAG-vs-Fine-tune-%E6%80%8E%E4%B9%88%E9%80%89%EF%BC%9F"><span class="toc-content-number">3.2.9.</span> <span class="toc-content-text">10. RAG vs Fine-tune 怎么选？</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#12-%E4%BB%80%E4%B9%88%E6%98%AF%E5%A4%9A%E5%B1%82-RAG-%E9%AB%98%E7%BA%A7-RAG%EF%BC%9F"><span class="toc-content-number">3.2.10.</span> <span class="toc-content-text">12. 什么是多层 RAG &#x2F; 高级 RAG？</span></a></li></ol></li></ol></li></ol></div></aside><div class="toc-blank" onclick="tocToggle()"></div></div><script type="text/x-mathjax-config">MathJax.Hub.Config({
+  tex2jax: {
+    inlineMath: [ ['$','$'], ["\\(","\\)"]  ],
+    displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+    processEscapes: true,
+    skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+  }
+});
+MathJax.Hub.Queue(function() {
+  var all = MathJax.Hub.getAllJax(), i;
+  for(i=0; i < all.length; i += 1) {
+    all[i].SourceElement().parentNode.className += ' has-jax';
+  }
+});
+</script><script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.8/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async="async"></script></div></div><div id="tool-bar"><div id="tool-bar-main"><div id="tool-toggle" onclick="toolToggle()" title="设置"><i class="fa-solid fa-gear"></i></div><div id="toc-toggle" onclick="tocToggle()" title="目录"><i class="fa-solid fa-list-ul"></i></div><div id="go-to-comment" onclick="gotoComment()" title="评论"><i class="fa-regular fa-message fa-flip-horizontal"></i></div><div id="back-to-top" onclick="scrollToTop()" title="返回顶部"><i class="fa-solid fa-chevron-up"></i></div></div><div id="tool-bar-more" style="display: none;"><div id="darkmode-switch" onclick="darkmodeSwitch()" title="深色模式"><i class="fa-solid fa-circle-half-stroke"></i></div><div id="font-size-increase" onclick="fontSizeIncrease()" title="放大字体"><i class="fa-solid fa-plus"></i></div><div id="font-size-decrease" onclick="fontSizeDecrease()" title="缩小字体"><i class="fa-solid fa-minus"></i></div></div></div><div id="search-panel"><div class="search-container"><div class="search-head"><div class="search-title"><span><i class="fa-solid fa-paw"></i>搜索</span></div><div class="search-close-btn" onclick="toggleSearchWindow()"><i class="fa-regular fa-circle-xmark"></i></div></div><div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input id="search-input" type="text" placeholder="请输入需要搜索的内容……" value=""/></div><div class="search-body"><div id="search-count">匹配结果数: </div><div id="search-result"></div><div id="search-result-empty">未搜索到匹配的文章。</div></div></div></div><footer><div class="footer-content"><div class="copyright-info"><i class="fa-regular fa-copyright fa-xs"></i><span>2022 - 2026 </span><a href="/about">Schwertlilien</a><i class="fa-solid fa-cat fa-sm"></i><span>Powered by </span><a href="https://hexo.io/" target="_blank">Hexo</a><span> &amp; </span><a href="https://github.com/chanwj/hexo-theme-meow" target="_blank" title="v2.1.0">Theme Meow</a></div><div class="pageview-site"><span id="busuanzi_container_site_pv">总访问量 : <span id="busuanzi_value_site_pv"><i class="fa-solid fa-spinner"></i></span></span><span id="busuanzi_container_site_uv">总访客数 : <span id="busuanzi_value_site_uv"><i class="fa-solid fa-spinner"></i></span></span></div></div></footer>
+<script>const GLOBAL_CONFIG = {
+  comment: { theme: 'preferred_color_scheme'}
+}
+</script>
+<script src="/js/third-party/darkmode.js"></script>
+<script>var options = {
+  dark: '/css/darkmode.css',
+  startAt: '24:00',
+  endAt: '06:00',
+  checkSystemScheme: 'false',
+  saveOnToggle: 'true'
+};
+var darkMode = new DarkMode(options);
+// change comment theme synchronously 同步修改评论区主题
+if (darkMode.getMode() == "dark" && (true || true)) {
+  if (document.getElementById('comment')) {
+    document.getElementById('comment').getElementsByTagName('script')[0].setAttribute('data-theme', 'noborder_dark');
+  }
+}
+</script><script>if (localStorage.getItem('font-size')) {
+  document.querySelector('.post-content').style.fontSize = localStorage.getItem('font-size') + 'px';
+}
+</script>
+<script src="/js/theme/tool-bar.js"></script>
+
+
+<script src="/js/theme/menu.js"></script>
+<script src="/js/theme/article-views.js" defer="defer"></script>
+<script src="/js/third-party/clipboard.min.js"></script>
+
+
+<script src="/js/theme/copy.js"></script>
+<script>copyCode();
+</script>
+<script src="/js/jquery-3.7.1.min.js"></script>
+
+
+<script src="/js/theme/search.js"></script>
+<script>searchFunc('/search.xml', 'search-input', 'search-result');
+</script></body></html>

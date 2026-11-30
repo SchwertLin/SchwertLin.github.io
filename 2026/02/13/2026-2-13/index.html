@@ -1,0 +1,155 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="author" content="Schwertlilien"/><meta name="keyword"/><meta name="description" content="一、数据集构建 分「采集-标注-管理」三步实施，逻辑上从“数据来源”到“标准化标注”再到“质量控制”  论文将STAR数据集的构建分为Image Collection and Annotation（图像采集与标注） 小节，下分3个核心部分，形成“从原始数据获取到高质量标注产出”的完整流程，且标注环节又拆分为对象标注和关系标注两大核心任务（贴合场景图生成SGG的任务需求）。 1. 图像采集（Imag">
+<meta property="og:type" content="article">
+<meta property="og:title" content="2026-2-13">
+<meta property="og:url" content="https://schwertlin.github.io/2026/02/13/2026-2-13/index.html">
+<meta property="og:site_name" content="Schwertlilien">
+<meta property="og:description" content="一、数据集构建 分「采集-标注-管理」三步实施，逻辑上从“数据来源”到“标准化标注”再到“质量控制”  论文将STAR数据集的构建分为Image Collection and Annotation（图像采集与标注） 小节，下分3个核心部分，形成“从原始数据获取到高质量标注产出”的完整流程，且标注环节又拆分为对象标注和关系标注两大核心任务（贴合场景图生成SGG的任务需求）。 1. 图像采集（Imag">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-02-13T01:58:06.000Z">
+<meta property="article:modified_time" content="2026-04-10T12:28:46.504Z">
+<meta property="article:author" content="Schwertlilien">
+<meta property="article:tag" content="食品计算">
+<meta name="twitter:card" content="summary"><title>2026-2-13 - Schwertlilien - -----personal blog-----</title><link rel="shortcut icon" href="/img/site-icon.png"><link rel="stylesheet" href="/css/style.css?v=reading-stats-1" id="dm-light"/>
+<link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+<script src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" async></script>
+<meta name="generator" content="Hexo 7.3.0"></head><body><header><div class="top-nav" ondblclick="scrollToTop()"><div class="nav-info"><div class="nav-icon"><img id="nav-icon" src="/img/site-icon.png"/></div><div class="nav-title"><a id="nav-title" href="/" title="主页">Schwertlilien</a></div></div><div class="nav-ribbon"><div class="top-menu-expanded"><a class="top-menu-item" href="/archives"><span>归档</span></a><a class="top-menu-item" href="/categories"><span>分类</span></a><a class="top-menu-item" href="/tags"><span>标签</span></a><a class="top-menu-item" href="/popular/"><span>热门</span></a><a class="top-menu-item" href="/about"><span>关于</span></a></div><div class="top-search" onclick="toggleSearchWindow()"><div id="top-search-btn" title="搜索"><i class="icon fa-solid fa-magnifying-glass"></i><span>搜索</span></div></div><div id="top-menu-btn" onclick="openTopMenu()" title="打开菜单"><i class="fa-solid fa-bars fa-lg"></i></div></div></div></header><div id="top-menu-hidden"><div class="menu-hidden-content"><div class="menu-hidden-nav"><a class="menu-hidden-item" href="/archives"><i class="fa-solid fa-box-archive fa-sm"></i><span>归档</span></a><a class="menu-hidden-item" href="/categories"><i class="fa-regular fa-folder-open fa-sm"></i><span>分类</span></a><a class="menu-hidden-item" href="/tags"><i class="fa-solid fa-tags fa-sm"></i><span>标签</span></a><a class="menu-hidden-item" href="/popular/"><i class="fa-solid fa-paw fa-sm"></i><span>热门</span></a><a class="menu-hidden-item" href="/about"><i class="fa-solid fa-paw fa-sm"></i><span>关于</span></a></div></div><div class="menu-hidden-blank" onclick="closeTopMenu()"></div></div>
+<div class="blog-info"><div class="blog-pic"><img id="blog-pic" src="/img/site-icon.png"/></div><div class="blog-title"><i class="fa-solid fa-paw fa-2xs fa-rotate-by"></i><span>Schwertlilien</span><i class="fa-solid fa-paw fa-2xs fa-rotate-by"></i></div><div class="blog-desc">As a recoder: notes and ideas.</div></div><div class="main"><div class="main-content"><article class="post"><div class="post-title"><h1><i class="fa-solid fa-paw"></i>2026-2-13</h1></div><div class="post-info"><div class="post-info-first-line"><div class="post-date"><i class="icon fa-regular fa-calendar-plus" title="发布日期"></i><time class="publish-time">2026-02-13</time><i class="icon fa-regular fa-calendar-check" title="更新日期"></i><time class="update-time">2026-04-10</time></div>
+<div class="post-categories"><i class="icon fa-regular fa-folder-open" title="分类"></i><a class="post-category" href="/categories/%E5%B7%A5%E4%BD%9C/">工作</a></div>
+<div class="post-tags"><i class="icon fa-solid fa-tags" title="标签"></i><a class="post-tag" href="/tags/%E9%A3%9F%E5%93%81%E8%AE%A1%E7%AE%97/">食品计算</a></div></div><div class="post-info-second-line"><div class="post-copyright"><i class="icon fa-brands fa-creative-commons" title="版权声明"></i><span>版权声明: </span><a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans" title="CC BY-NC-ND 4.0">署名-非商业性使用-禁止演绎 4.0</a></div>
+<div class="post-word-count"><i class="icon fa-solid fa-pen-to-square"></i><span>全文约2.1K字</span></div><div class="pageview-post article-views-live" data-url="https://schwertlin.github.io/2026/02/13/2026-2-13/" data-api="https://bsz.iirose.cn/api"><i class="icon fa-regular fa-eye"></i><span>阅读量：</span><span class="article-views-value">0</span><span class="article-views-status" role="status" aria-live="polite"></span><noscript>（需要启用 JavaScript 才能更新）</noscript></div></div></div><div class="post-content"><h3 id="一、数据集构建"><a href="#一、数据集构建" class="headerlink" title="一、数据集构建"></a>一、数据集构建</h3><blockquote>
+<p>分「采集-标注-管理」三步实施，逻辑上从“数据来源”到“标准化标注”再到“质量控制”</p>
+</blockquote>
+<p>论文将STAR数据集的构建分为<strong>Image Collection and Annotation（图像采集与标注）</strong> 小节，下分3个核心部分，形成“从原始数据获取到高质量标注产出”的完整流程，且标注环节又拆分为<strong>对象标注</strong>和<strong>关系标注</strong>两大核心任务（贴合场景图生成SGG的任务需求）。</p>
+<h4 id="1-图像采集（Image-Collection）"><a href="#1-图像采集（Image-Collection）" class="headerlink" title="1. 图像采集（Image Collection）"></a>1. 图像采集（Image Collection）</h4><blockquote>
+<p>明确数据来源、分辨率、场景类型，解决“数据从哪来、是什么规格”的问题</p>
+</blockquote>
+<ul>
+<li>来源与分辨率：从Google Earth采集，空间分辨率0.15m~1m，覆盖<strong>512×768至27860×31096像素</strong>的大尺寸超高分辨率卫星影像；</li>
+<li>场景选择：聚焦与人类活动紧密相关的11类复杂地理空间场景（机场、港口、风电站、核电站、热电站、建筑工地、体育场馆、服务区、收费站、交通桥、水坝），共1273个全球场景，贴合实际应用需求；</li>
+<li>标注格式确定：针对卫星影像“鸟瞰视角、目标任意朝向”的特点，摒弃传统水平边界框（HBB），采用<strong>有向边界框（OBB）</strong> 标注，提升目标定位精度。</li>
+</ul>
+<h4 id="2-标注准则（Annotation-Criteria）"><a href="#2-标注准则（Annotation-Criteria）" class="headerlink" title="2. 标注准则（Annotation Criteria）"></a>2. 标注准则（Annotation Criteria）</h4><blockquote>
+<p>制定对象+关系的精细化标注规则，解决“标什么、怎么标”的问题</p>
+</blockquote>
+<p>这是数据集构建的核心，针对SGG任务的<strong>&lt;主体，关系，客体&gt;三元组</strong>需求，分别制定对象标注和关系标注的分类与描述规则，且规则设计贴合卫星影像的特性：</p>
+<ul>
+<li><strong>对象标注</strong>：参考卫星影像目标检测主流数据集的分类体系，结合SGG及下游任务（视觉问答、图像描述）需求，筛选出<strong>48个细粒度对象类别</strong>；同时纳入特殊类别（如烟雾、蒸汽，用于判断电厂运行状态；安全壳、格构塔，用于电力领域研究），提升数据集的实用价值。</li>
+<li><strong>关系标注</strong>：结合卫星影像“鸟瞰视角下语义关系绝对化”的特点，摒弃东/南/西/北等方位词，且剔除模糊关系描述；最终将语义关系划分为<strong>8个主类别、58个细粒度子类别</strong>（距离预警、空间拓扑、功能描述、电路布局、运动状态、排放状态、施工状态、停车状态），并构建<strong>对象-关系交互映射图</strong>，明确不同对象类别对应的关系类型。</li>
+</ul>
+<h4 id="3-标注管理（Annotation-Management）"><a href="#3-标注管理（Annotation-Management）" class="headerlink" title="3. 标注管理（Annotation Management）"></a>3. 标注管理（Annotation Management）</h4><blockquote>
+<p>建立标准化的三级标注流程，解决“如何保证标注质量”的问题</p>
+</blockquote>
+<p>为避免人工标注的误差，设计<strong>预标注与规则细化→大规模精细标注→质量检查</strong>的三级流水线，同时明确标注工具与数据格式：</p>
+<ul>
+<li>工具：使用RoLabelImg4生成细粒度OBB标注，对象以四组顺时针角坐标+类别标签表示，三元组以<subject, relationship, object>格式表示；</li>
+<li>人员与质控：6名卫星影像领域专家制定标注规则，9名专业标注人员完成标注（每幅影像由2人标注+1人核查），最后由作者团队交叉抽样修订；</li>
+<li>标注策略：基于对象-关系交互映射图，对长距离/短距离的对象对进行预筛选，保证三元组标注的针对性和有效性。</li>
+</ul>
+<h3 id="二、数据集分析"><a href="#二、数据集分析" class="headerlink" title="二、数据集分析"></a>二、数据集分析</h3><blockquote>
+<p>分「核心特征→统计与可视化」两步展开，逻辑上从“定性总结特性”到“定量验证特性”</p>
+</blockquote>
+<p>论文在<strong>Data Characteristics and Analysis（数据特征与分析）</strong> 小节完成分析工作，先<strong>定性提炼STAR数据集的独特核心特征</strong>（区别于现有卫星影像检测/场景图数据集），再<strong>通过量化统计和可视化手段验证特征</strong>，同时结合SGG任务需求分析数据集的挑战与价值，形成“定性+定量”的完整分析体系。</p>
+<h4 id="1-数据特征（Data-Characteristics）"><a href="#1-数据特征（Data-Characteristics）" class="headerlink" title="1. 数据特征（Data Characteristics）"></a>1. 数据特征（Data Characteristics）</h4><blockquote>
+<p>定性总结5大核心特性，突出STAR数据集的创新性与挑战性</p>
+</blockquote>
+<p>针对现有卫星影像数据集的不足，结合大尺寸超高分辨率卫星影像的特点，提炼出STAR数据集的5个关键特性，且每个特性均贴合SGG任务的需求与难点：</p>
+<ul>
+<li><strong>任务多样性</strong>：同时支持大尺寸卫星影像的<strong>目标检测（OBD）</strong>和<strong>场景图生成（SGG）</strong>，且兼容HBB/OBB两种检测基准，可满足多任务研究需求；</li>
+<li><strong>类别多样性</strong>：覆盖11类场景、48类对象、58类关系，类别丰富度远超现有卫星影像SGG数据集（GRTRD/RSSGD），为认知级卫星影像理解提供支撑；</li>
+<li><strong>尺度多样性</strong>：包含极端长宽比目标（跑道、桥梁、重力坝）、同类别/跨类别大尺度差异目标（飞机/船舶、小船/码头），贴合大尺寸卫星影像的真实场景，也为OBD和SGG带来挑战；</li>
+<li><strong>高价值对稀疏性</strong>：单幅影像目标数最多达6800个，潜在三元组超4000万个，但仅有少数对象对包含高价值语义关系，提出了“筛选高价值对”的核心挑战；</li>
+<li><strong>关系的类内变异与类间相似性</strong>：同一类对象对可对应不同关系（如&lt;船，远离，码头&gt;/&lt;船，靠近，码头&gt;），不同类对象对可对应相同关系（如&lt;船，远离，码头&gt;/&lt;卡车，远离，收费站&gt;），提升了SGG任务的难度。</li>
+</ul>
+<h4 id="2-数据统计与可视化（Data-Statistics-and-Visualization）"><a href="#2-数据统计与可视化（Data-Statistics-and-Visualization）" class="headerlink" title="2. 数据统计与可视化（Data Statistics and Visualization）"></a>2. 数据统计与可视化（Data Statistics and Visualization）</h4><blockquote>
+<p>定量验证特征，直观呈现数据集分布</p>
+</blockquote>
+<p>通过<strong>数量统计</strong>和<strong>可视化图表</strong>，对对象和关系的标注结果进行量化分析，同时验证上述核心特征，为后续模型设计提供数据依据：</p>
+<ul>
+<li>统计内容：对48类对象、58类关系的标注数量进行统计，明确数据集的规模（219120个对象、400795个三元组）；</li>
+<li>可视化呈现：绘制<strong>对象类别分布直方图</strong>和<strong>关系类别分布直方图</strong>，直观展示数据集的<strong>长尾效应</strong>（符合真实场景的分布规律）；</li>
+<li>关键发现：高频对象为汽车、飞机、坦克、小船等常见小目标，高频关系为停车状态相关（如并排停放、不同停机坪停放），与实际人类活动场景的规律一致。</li>
+</ul>
+<h3 id="三、整体写作逻辑"><a href="#三、整体写作逻辑" class="headerlink" title="三、整体写作逻辑"></a>三、整体写作逻辑</h3><p>论文在该部分的写作严格遵循<strong>「工程实施逻辑（从数据到标注再到质控）+ 学术分析逻辑（从定性到定量再到价值/挑战提炼）」</strong> 的双重逻辑，且始终围绕<strong>“大尺寸超高分辨率卫星影像的SGG任务”</strong> 这一核心目标展开，每一步均服务于“解决现有数据集不足、构建适用于该任务的高质量数据集”的初衷，具体逻辑链可概括为：<br><strong>确定任务需求（大尺寸SAI的SGG）→ 采集匹配的数据（大尺寸VHR SAI，11类场景）→ 制定贴合任务/数据特性的标注规则（48类OBB对象+58类绝对化关系）→ 建立质控流程保证标注质量 → 定性提炼数据集核心特征（突出与现有数据集的差异和任务挑战性）→ 定量统计+可视化验证特征 → 明确数据集为SGG任务带来的挑战（为后续CAC框架的提出做铺垫）</strong></p>
+<p>这种逻辑既保证了数据集构建的<strong>可复现性</strong>（步骤、规则、工具均明确），又通过<strong>特征分析</strong>完成了数据集的<strong>价值论证</strong>，同时为后续的模型设计（CAC框架）提供了<strong>问题导向</strong>（如针对“高价值对稀疏性”设计PPG网络，针对“尺度多样性”设计HOD-Net），实现了“数据集-模型-任务”的深度绑定。</p>
+<p>==合并==：</p>
+<p>提出所有label，可以顺便统计出每个label的标注次数。</p>
+<p>1.首先转英文：xx-xx-xx,把所有的xx提出来，对应转换成英文。</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th>源</th>
+<th>现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>青菜</td>
+<td>xxx</td>
+</tr>
+<tr>
+<td>2.直接转换成COCO格式json，得到COCO格式标注的数据集</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>==数据集train/test划分比例==：test里面</p>
+<p>3.数据集分析：</p>
+<p>对于类别label统计标注次数划分出每个超类/类别，划分出base/novel？</p>
+<p>图片总数：xx   类别总数：x x</p>
+</div><div class="post-end"><div class="post-prev"><a href="/2026/02/23/2026-2-23/" title="上一篇文章"><i class="fa-solid fa-chevron-left fa-lg"></i></a></div><div class="post-next"><a href="/2026/02/07/2026-2-7/" title="下一篇文章"><i class="fa-solid fa-chevron-right fa-lg"></i></a></div></div></article><div class="comment" id="comment"><script src="https://giscus.app/client.js" data-repo="SchwertLin/SwertLin_Blog_Comment" data-repo-id="R_kgDONXjrCQ" data-category="Announcements" data-category-id="DIC_kwDONXjrCc4Cky9X" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="zh-CN" crossorigin="anonymous" async="async"></script></div><div id="post-toc"><aside class="toc-aside"><div class="toc-title"><span><i class="fa-solid fa-paw"></i>目录</span></div><div class="toc-container" id="toc-body"><ol class="toc-content"><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#%E4%B8%80%E3%80%81%E6%95%B0%E6%8D%AE%E9%9B%86%E6%9E%84%E5%BB%BA"><span class="toc-content-number">1.</span> <span class="toc-content-text">一、数据集构建</span></a><ol class="toc-content-child"><li class="toc-content-item toc-content-level-4"><a class="toc-content-link" href="#1-%E5%9B%BE%E5%83%8F%E9%87%87%E9%9B%86%EF%BC%88Image-Collection%EF%BC%89"><span class="toc-content-number">1.1.</span> <span class="toc-content-text">1. 图像采集（Image Collection）</span></a></li><li class="toc-content-item toc-content-level-4"><a class="toc-content-link" href="#2-%E6%A0%87%E6%B3%A8%E5%87%86%E5%88%99%EF%BC%88Annotation-Criteria%EF%BC%89"><span class="toc-content-number">1.2.</span> <span class="toc-content-text">2. 标注准则（Annotation Criteria）</span></a></li><li class="toc-content-item toc-content-level-4"><a class="toc-content-link" href="#3-%E6%A0%87%E6%B3%A8%E7%AE%A1%E7%90%86%EF%BC%88Annotation-Management%EF%BC%89"><span class="toc-content-number">1.3.</span> <span class="toc-content-text">3. 标注管理（Annotation Management）</span></a></li></ol></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#%E4%BA%8C%E3%80%81%E6%95%B0%E6%8D%AE%E9%9B%86%E5%88%86%E6%9E%90"><span class="toc-content-number">2.</span> <span class="toc-content-text">二、数据集分析</span></a><ol class="toc-content-child"><li class="toc-content-item toc-content-level-4"><a class="toc-content-link" href="#1-%E6%95%B0%E6%8D%AE%E7%89%B9%E5%BE%81%EF%BC%88Data-Characteristics%EF%BC%89"><span class="toc-content-number">2.1.</span> <span class="toc-content-text">1. 数据特征（Data Characteristics）</span></a></li><li class="toc-content-item toc-content-level-4"><a class="toc-content-link" href="#2-%E6%95%B0%E6%8D%AE%E7%BB%9F%E8%AE%A1%E4%B8%8E%E5%8F%AF%E8%A7%86%E5%8C%96%EF%BC%88Data-Statistics-and-Visualization%EF%BC%89"><span class="toc-content-number">2.2.</span> <span class="toc-content-text">2. 数据统计与可视化（Data Statistics and Visualization）</span></a></li></ol></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#%E4%B8%89%E3%80%81%E6%95%B4%E4%BD%93%E5%86%99%E4%BD%9C%E9%80%BB%E8%BE%91"><span class="toc-content-number">3.</span> <span class="toc-content-text">三、整体写作逻辑</span></a></li></ol></div></aside><div class="toc-blank" onclick="tocToggle()"></div></div><script type="text/x-mathjax-config">MathJax.Hub.Config({
+  tex2jax: {
+    inlineMath: [ ['$','$'], ["\\(","\\)"]  ],
+    displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+    processEscapes: true,
+    skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+  }
+});
+MathJax.Hub.Queue(function() {
+  var all = MathJax.Hub.getAllJax(), i;
+  for(i=0; i < all.length; i += 1) {
+    all[i].SourceElement().parentNode.className += ' has-jax';
+  }
+});
+</script><script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.8/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async="async"></script></div></div><div id="tool-bar"><div id="tool-bar-main"><div id="tool-toggle" onclick="toolToggle()" title="设置"><i class="fa-solid fa-gear"></i></div><div id="toc-toggle" onclick="tocToggle()" title="目录"><i class="fa-solid fa-list-ul"></i></div><div id="go-to-comment" onclick="gotoComment()" title="评论"><i class="fa-regular fa-message fa-flip-horizontal"></i></div><div id="back-to-top" onclick="scrollToTop()" title="返回顶部"><i class="fa-solid fa-chevron-up"></i></div></div><div id="tool-bar-more" style="display: none;"><div id="darkmode-switch" onclick="darkmodeSwitch()" title="深色模式"><i class="fa-solid fa-circle-half-stroke"></i></div><div id="font-size-increase" onclick="fontSizeIncrease()" title="放大字体"><i class="fa-solid fa-plus"></i></div><div id="font-size-decrease" onclick="fontSizeDecrease()" title="缩小字体"><i class="fa-solid fa-minus"></i></div></div></div><div id="search-panel"><div class="search-container"><div class="search-head"><div class="search-title"><span><i class="fa-solid fa-paw"></i>搜索</span></div><div class="search-close-btn" onclick="toggleSearchWindow()"><i class="fa-regular fa-circle-xmark"></i></div></div><div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input id="search-input" type="text" placeholder="请输入需要搜索的内容……" value=""/></div><div class="search-body"><div id="search-count">匹配结果数: </div><div id="search-result"></div><div id="search-result-empty">未搜索到匹配的文章。</div></div></div></div><footer><div class="footer-content"><div class="copyright-info"><i class="fa-regular fa-copyright fa-xs"></i><span>2022 - 2026 </span><a href="/about">Schwertlilien</a><i class="fa-solid fa-cat fa-sm"></i><span>Powered by </span><a href="https://hexo.io/" target="_blank">Hexo</a><span> &amp; </span><a href="https://github.com/chanwj/hexo-theme-meow" target="_blank" title="v2.1.0">Theme Meow</a></div><div class="pageview-site"><span id="busuanzi_container_site_pv">总访问量 : <span id="busuanzi_value_site_pv"><i class="fa-solid fa-spinner"></i></span></span><span id="busuanzi_container_site_uv">总访客数 : <span id="busuanzi_value_site_uv"><i class="fa-solid fa-spinner"></i></span></span></div></div></footer>
+<script>const GLOBAL_CONFIG = {
+  comment: { theme: 'preferred_color_scheme'}
+}
+</script>
+<script src="/js/third-party/darkmode.js"></script>
+<script>var options = {
+  dark: '/css/darkmode.css',
+  startAt: '24:00',
+  endAt: '06:00',
+  checkSystemScheme: 'false',
+  saveOnToggle: 'true'
+};
+var darkMode = new DarkMode(options);
+// change comment theme synchronously 同步修改评论区主题
+if (darkMode.getMode() == "dark" && (true || true)) {
+  if (document.getElementById('comment')) {
+    document.getElementById('comment').getElementsByTagName('script')[0].setAttribute('data-theme', 'noborder_dark');
+  }
+}
+</script><script>if (localStorage.getItem('font-size')) {
+  document.querySelector('.post-content').style.fontSize = localStorage.getItem('font-size') + 'px';
+}
+</script>
+<script src="/js/theme/tool-bar.js"></script>
+
+
+<script src="/js/theme/menu.js"></script>
+<script src="/js/theme/article-views.js" defer="defer"></script>
+<script src="/js/third-party/clipboard.min.js"></script>
+
+
+<script src="/js/theme/copy.js"></script>
+<script>copyCode();
+</script>
+<script src="/js/jquery-3.7.1.min.js"></script>
+
+
+<script src="/js/theme/search.js"></script>
+<script>searchFunc('/search.xml', 'search-input', 'search-result');
+</script></body></html>

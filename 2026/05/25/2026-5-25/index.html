@@ -1,0 +1,212 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="author" content="Schwertlilien"/><meta name="keyword"/><meta name="description" content="&#x3D;&#x3D;通过对RCA是否有用判断&#x3D;&#x3D;日志抽取 对象：log日志。Linux 系统日志、Windows 事件日志、数据库 &#x2F; 中间件 &#x2F; 标准服务日志，都是典型结构化日志。 特征：  固定统一格式：时间戳、日志级别、进程 ID、模块、错误码等标准字段； 有系统 &#x2F; 行业强制规范，模板固定； 格式规整，能用正则、模板直接解析，不需要语义理解。   区别CI log日志：CI 会串起：编译工具、包管理器、S">
+<meta property="og:type" content="article">
+<meta property="og:title" content="2026-5-25">
+<meta property="og:url" content="https://schwertlin.github.io/2026/05/25/2026-5-25/index.html">
+<meta property="og:site_name" content="Schwertlilien">
+<meta property="og:description" content="&#x3D;&#x3D;通过对RCA是否有用判断&#x3D;&#x3D;日志抽取 对象：log日志。Linux 系统日志、Windows 事件日志、数据库 &#x2F; 中间件 &#x2F; 标准服务日志，都是典型结构化日志。 特征：  固定统一格式：时间戳、日志级别、进程 ID、模块、错误码等标准字段； 有系统 &#x2F; 行业强制规范，模板固定； 格式规整，能用正则、模板直接解析，不需要语义理解。   区别CI log日志：CI 会串起：编译工具、包管理器、S">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-05-25T14:26:37.000Z">
+<meta property="article:modified_time" content="2026-10-10T08:25:54.550Z">
+<meta property="article:author" content="Schwertlilien">
+<meta property="article:tag" content="鸿蒙可靠性">
+<meta name="twitter:card" content="summary"><title>2026-5-25 - Schwertlilien - -----personal blog-----</title><link rel="shortcut icon" href="/img/site-icon.png"><link rel="stylesheet" href="/css/style.css?v=reading-stats-1" id="dm-light"/>
+<link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+<script src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" async></script>
+<meta name="generator" content="Hexo 7.3.0"></head><body><header><div class="top-nav" ondblclick="scrollToTop()"><div class="nav-info"><div class="nav-icon"><img id="nav-icon" src="/img/site-icon.png"/></div><div class="nav-title"><a id="nav-title" href="/" title="主页">Schwertlilien</a></div></div><div class="nav-ribbon"><div class="top-menu-expanded"><a class="top-menu-item" href="/archives"><span>归档</span></a><a class="top-menu-item" href="/categories"><span>分类</span></a><a class="top-menu-item" href="/tags"><span>标签</span></a><a class="top-menu-item" href="/popular/"><span>热门</span></a><a class="top-menu-item" href="/about"><span>关于</span></a></div><div class="top-search" onclick="toggleSearchWindow()"><div id="top-search-btn" title="搜索"><i class="icon fa-solid fa-magnifying-glass"></i><span>搜索</span></div></div><div id="top-menu-btn" onclick="openTopMenu()" title="打开菜单"><i class="fa-solid fa-bars fa-lg"></i></div></div></div></header><div id="top-menu-hidden"><div class="menu-hidden-content"><div class="menu-hidden-nav"><a class="menu-hidden-item" href="/archives"><i class="fa-solid fa-box-archive fa-sm"></i><span>归档</span></a><a class="menu-hidden-item" href="/categories"><i class="fa-regular fa-folder-open fa-sm"></i><span>分类</span></a><a class="menu-hidden-item" href="/tags"><i class="fa-solid fa-tags fa-sm"></i><span>标签</span></a><a class="menu-hidden-item" href="/popular/"><i class="fa-solid fa-paw fa-sm"></i><span>热门</span></a><a class="menu-hidden-item" href="/about"><i class="fa-solid fa-paw fa-sm"></i><span>关于</span></a></div></div><div class="menu-hidden-blank" onclick="closeTopMenu()"></div></div>
+<div class="blog-info"><div class="blog-pic"><img id="blog-pic" src="/img/site-icon.png"/></div><div class="blog-title"><i class="fa-solid fa-paw fa-2xs fa-rotate-by"></i><span>Schwertlilien</span><i class="fa-solid fa-paw fa-2xs fa-rotate-by"></i></div><div class="blog-desc">As a recoder: notes and ideas.</div></div><div class="main"><div class="main-content"><article class="post"><div class="post-title"><h1><i class="fa-solid fa-paw"></i>2026-5-25</h1></div><div class="post-info"><div class="post-info-first-line"><div class="post-date"><i class="icon fa-regular fa-calendar-plus" title="发布日期"></i><time class="publish-time">2026-05-25</time><i class="icon fa-regular fa-calendar-check" title="更新日期"></i><time class="update-time">2026-10-10</time></div>
+<div class="post-categories"><i class="icon fa-regular fa-folder-open" title="分类"></i><a class="post-category" href="/categories/%E5%8D%8E%E4%B8%BA%E5%AE%9E%E4%B9%A0/">华为实习</a></div>
+<div class="post-tags"><i class="icon fa-solid fa-tags" title="标签"></i><a class="post-tag" href="/tags/%E9%B8%BF%E8%92%99%E5%8F%AF%E9%9D%A0%E6%80%A7/">鸿蒙可靠性</a></div></div><div class="post-info-second-line"><div class="post-copyright"><i class="icon fa-brands fa-creative-commons" title="版权声明"></i><span>版权声明: </span><a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans" title="CC BY-NC-ND 4.0">署名-非商业性使用-禁止演绎 4.0</a></div>
+<div class="post-word-count"><i class="icon fa-solid fa-pen-to-square"></i><span>全文约0.9K字</span></div><div class="pageview-post article-views-live" data-url="https://schwertlin.github.io/2026/05/25/2026-5-25/" data-api="https://bsz.iirose.cn/api"><i class="icon fa-regular fa-eye"></i><span>阅读量：</span><span class="article-views-value">0</span><span class="article-views-status" role="status" aria-live="polite"></span><noscript>（需要启用 JavaScript 才能更新）</noscript></div></div></div><div class="post-content"><p>==通过对RCA是否有用判断==日志抽取</p>
+<p>对象：log日志。Linux 系统日志、Windows 事件日志、数据库 / 中间件 / 标准服务日志，<strong>都是典型结构化日志</strong>。</p>
+<p>特征：</p>
+<ul>
+<li>固定统一格式：时间戳、日志级别、进程 ID、模块、错误码等<strong>标准字段</strong>；</li>
+<li>有系统 / 行业强制规范，模板固定；</li>
+<li>格式规整，能用正则、模板直接解析，不需要语义理解。</li>
+</ul>
+<blockquote>
+<p>区别CI log日志：CI 会串起：编译工具、包管理器、SDK 安装、测试框架、容器、自定义脚本、第三方插件……<strong>每个工具日志格式完全不一样，没有统一标准</strong>，拼在一起就是杂乱大杂烩。</p>
+</blockquote>
+<p>方法：</p>
+<ol>
+<li>先把 CI 日志按“RCA 相关 / 不相关”做<strong>人工标注</strong>。</li>
+<li>再把每一条日志行表示成特征/向量，不只是 “word embedding”：<ul>
+<li>TF-IDF</li>
+<li>BERT embedding</li>
+<li>LLaMA3 embedding</li>
+</ul>
+</li>
+<li>训练一个<strong>二分类器</strong>判断每行是否 RCA-relevant。</li>
+<li>删除判为无关的行，得到 reduced log。</li>
+<li>再把 reduced log 输入 LLM 做下游任务，如：<ul>
+<li>failure explanation</li>
+<li>failure categorization</li>
+</ul>
+</li>
+</ol>
+<h2 id="传统的日志处理方法"><a href="#传统的日志处理方法" class="headerlink" title="传统的日志处理方法"></a>传统的日志处理方法</h2><p>压缩：基于规则？直接删去重复的/而不是“智慧”地判断是否是有用/无用信息</p>
+<p>压缩 (LogZip)：只删重复，不删无用信息，LLM 准确率从 80% 掉到 20%</p>
+<p>随机删行：准确率掉到 70%</p>
+<p>RAG 切块：只是缩小长度，不能主动过滤噪声，还是会漏关键信息</p>
+<p>实验结果</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>结果</th>
+<th>意义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>平均行减少</td>
+<td>42%</td>
+<td>一半的日志直接删掉</td>
+</tr>
+<tr>
+<td>平均 token 减少</td>
+<td>40%</td>
+<td>LLM 推理成本直接砍半</td>
+</tr>
+<tr>
+<td>GPT-4o 故障解释相似度</td>
+<td>0.93</td>
+<td>和看完整日志几乎一样</td>
+</tr>
+<tr>
+<td>GPT-4o 故障分类准确率</td>
+<td>80%</td>
+<td>和看完整日志完全一样</td>
+</tr>
+<tr>
+<td>分类器准确率</td>
+<td>97%</td>
+<td>接近人类水平</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>流程：</p>
+<p>首先我需要知道log日志基础信息：到底是来自哪里？（OS/CI/APP）以及平均长度、是否结构化</p>
+<h1 id="What-i-need-to-do"><a href="#What-i-need-to-do" class="headerlink" title="What i need to do"></a>What i need to do</h1><p>故障处理全流程：</p>
+<ol>
+<li>日志采集与预处理（日志解析-结构化日志）</li>
+<li>异常检测</li>
+<li>故障诊断</li>
+<li>故障定界定位+根因分析</li>
+<li>故障修复与优化</li>
+</ol>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>核心问题</th>
+<th>输入</th>
+<th>输出</th>
+<th>典型技术</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 日志采集与预处理</strong></td>
+<td>「怎么拿到干净、有用的日志？」</td>
+<td>原始系统 / 应用 / 网络日志</td>
+<td>清洗、过滤后的结构化 / 半结构化日志</td>
+<td>日志采集器（Fluentd）、日志解析（Drain）、<strong>LogSieve（RCA 感知过滤）</strong></td>
+</tr>
+<tr>
+<td><strong>2. 异常检测</strong></td>
+<td>「系统是不是出问题了？」</td>
+<td>预处理后的日志 + 系统指标</td>
+<td>异常告警（时间窗口 + 异常等级）</td>
+<td>自监督学习（ADALog）、时序异常检测（Prophet）、LLM 下一条预测</td>
+</tr>
+<tr>
+<td><strong>3. 故障诊断</strong></td>
+<td>「出了什么类型的故障？」</td>
+<td>异常时间窗口内的日志</td>
+<td>故障类型标签（如：内存不足、网络超时、配置错误）</td>
+<td><strong>ScalaLog（LLM 摘要 + RAG 分类）</strong>、传统深度学习（NeuralLog）、图方法（LogKG）</td>
+</tr>
+<tr>
+<td><strong>4. 故障定界</strong></td>
+<td>「问题出在哪个组件 / 哪一层？」</td>
+<td>故障类型 + 跨层日志</td>
+<td>故障层级 / 组件（如：OS 层、应用 A、网络 DNS）</td>
+<td>跨层语义关联、因果图推理、链路追踪（TraceID）</td>
+</tr>
+<tr>
+<td><strong>5. RCA 根因分析</strong></td>
+<td>「为什么会出这个问题？完整传播链路是什么？」</td>
+<td>故障定界结果 + 全量历史日志</td>
+<td>根因链条（如：OS 权限变更→文件读取失败→应用崩溃）</td>
+<td>因果推理、CoT 提示工程、故障传播图</td>
+</tr>
+<tr>
+<td><strong>6. 故障修复与优化</strong></td>
+<td>「怎么解决？怎么防止再发生？」</td>
+<td>RCA 结果</td>
+<td>修复方案 + 系统优化建议</td>
+<td>自动修复脚本、配置变更、代码优化</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div><div class="post-end"><div class="post-prev"><a href="/2026/05/28/2026-5-28/" title="上一篇文章"><i class="fa-solid fa-chevron-left fa-lg"></i></a></div><div class="post-next"><a href="/2026/05/20/2026-5-20/" title="下一篇文章"><i class="fa-solid fa-chevron-right fa-lg"></i></a></div></div></article><div class="comment" id="comment"><script src="https://giscus.app/client.js" data-repo="SchwertLin/SwertLin_Blog_Comment" data-repo-id="R_kgDONXjrCQ" data-category="Announcements" data-category-id="DIC_kwDONXjrCc4Cky9X" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="zh-CN" crossorigin="anonymous" async="async"></script></div><div id="post-toc"><aside class="toc-aside"><div class="toc-title"><span><i class="fa-solid fa-paw"></i>目录</span></div><div class="toc-container" id="toc-body"><ol class="toc-content"><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#%E4%BC%A0%E7%BB%9F%E7%9A%84%E6%97%A5%E5%BF%97%E5%A4%84%E7%90%86%E6%96%B9%E6%B3%95"><span class="toc-content-number">1.</span> <span class="toc-content-text">传统的日志处理方法</span></a></li></ol></li><li class="toc-content-item toc-content-level-1"><a class="toc-content-link" href="#What-i-need-to-do"><span class="toc-content-number"></span> <span class="toc-content-text">What i need to do</span></a></div></aside><div class="toc-blank" onclick="tocToggle()"></div></div><script type="text/x-mathjax-config">MathJax.Hub.Config({
+  tex2jax: {
+    inlineMath: [ ['$','$'], ["\\(","\\)"]  ],
+    displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+    processEscapes: true,
+    skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+  }
+});
+MathJax.Hub.Queue(function() {
+  var all = MathJax.Hub.getAllJax(), i;
+  for(i=0; i < all.length; i += 1) {
+    all[i].SourceElement().parentNode.className += ' has-jax';
+  }
+});
+</script><script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.8/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async="async"></script></div></div><div id="tool-bar"><div id="tool-bar-main"><div id="tool-toggle" onclick="toolToggle()" title="设置"><i class="fa-solid fa-gear"></i></div><div id="toc-toggle" onclick="tocToggle()" title="目录"><i class="fa-solid fa-list-ul"></i></div><div id="go-to-comment" onclick="gotoComment()" title="评论"><i class="fa-regular fa-message fa-flip-horizontal"></i></div><div id="back-to-top" onclick="scrollToTop()" title="返回顶部"><i class="fa-solid fa-chevron-up"></i></div></div><div id="tool-bar-more" style="display: none;"><div id="darkmode-switch" onclick="darkmodeSwitch()" title="深色模式"><i class="fa-solid fa-circle-half-stroke"></i></div><div id="font-size-increase" onclick="fontSizeIncrease()" title="放大字体"><i class="fa-solid fa-plus"></i></div><div id="font-size-decrease" onclick="fontSizeDecrease()" title="缩小字体"><i class="fa-solid fa-minus"></i></div></div></div><div id="search-panel"><div class="search-container"><div class="search-head"><div class="search-title"><span><i class="fa-solid fa-paw"></i>搜索</span></div><div class="search-close-btn" onclick="toggleSearchWindow()"><i class="fa-regular fa-circle-xmark"></i></div></div><div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input id="search-input" type="text" placeholder="请输入需要搜索的内容……" value=""/></div><div class="search-body"><div id="search-count">匹配结果数: </div><div id="search-result"></div><div id="search-result-empty">未搜索到匹配的文章。</div></div></div></div><footer><div class="footer-content"><div class="copyright-info"><i class="fa-regular fa-copyright fa-xs"></i><span>2022 - 2026 </span><a href="/about">Schwertlilien</a><i class="fa-solid fa-cat fa-sm"></i><span>Powered by </span><a href="https://hexo.io/" target="_blank">Hexo</a><span> &amp; </span><a href="https://github.com/chanwj/hexo-theme-meow" target="_blank" title="v2.1.0">Theme Meow</a></div><div class="pageview-site"><span id="busuanzi_container_site_pv">总访问量 : <span id="busuanzi_value_site_pv"><i class="fa-solid fa-spinner"></i></span></span><span id="busuanzi_container_site_uv">总访客数 : <span id="busuanzi_value_site_uv"><i class="fa-solid fa-spinner"></i></span></span></div></div></footer>
+<script>const GLOBAL_CONFIG = {
+  comment: { theme: 'preferred_color_scheme'}
+}
+</script>
+<script src="/js/third-party/darkmode.js"></script>
+<script>var options = {
+  dark: '/css/darkmode.css',
+  startAt: '24:00',
+  endAt: '06:00',
+  checkSystemScheme: 'false',
+  saveOnToggle: 'true'
+};
+var darkMode = new DarkMode(options);
+// change comment theme synchronously 同步修改评论区主题
+if (darkMode.getMode() == "dark" && (true || true)) {
+  if (document.getElementById('comment')) {
+    document.getElementById('comment').getElementsByTagName('script')[0].setAttribute('data-theme', 'noborder_dark');
+  }
+}
+</script><script>if (localStorage.getItem('font-size')) {
+  document.querySelector('.post-content').style.fontSize = localStorage.getItem('font-size') + 'px';
+}
+</script>
+<script src="/js/theme/tool-bar.js"></script>
+
+
+<script src="/js/theme/menu.js"></script>
+<script src="/js/theme/article-views.js" defer="defer"></script>
+<script src="/js/third-party/clipboard.min.js"></script>
+
+
+<script src="/js/theme/copy.js"></script>
+<script>copyCode();
+</script>
+<script src="/js/jquery-3.7.1.min.js"></script>
+
+
+<script src="/js/theme/search.js"></script>
+<script>searchFunc('/search.xml', 'search-input', 'search-result');
+</script></body></html>

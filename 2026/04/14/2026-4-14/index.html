@@ -1,0 +1,237 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="author" content="Schwertlilien"/><meta name="keyword"/><meta name="description" content="食品新鲜度检测面向对象：新鲜食材。包括蔬果、肉类、鱼类。 流程 系统初始化&#x2F;校准：      过程 说明     环境校准 冰箱空载运行 24 小时稳定后，采集空箱气体 &#x2F; 图像基线，建立初始参考值   干扰抑制 记录冰箱使用时长、历史存放食物类型，动态调整基线阈值（解决长期使用后的气味残留问题）   传感器自检 每次开机或间隔 7 天自动进行传感器零点校准，补偿低温高湿环境下的漂移   特殊处理">
+<meta property="og:type" content="article">
+<meta property="og:title" content="食品新鲜度检测">
+<meta property="og:url" content="https://schwertlin.github.io/2026/04/14/2026-4-14/index.html">
+<meta property="og:site_name" content="Schwertlilien">
+<meta property="og:description" content="食品新鲜度检测面向对象：新鲜食材。包括蔬果、肉类、鱼类。 流程 系统初始化&#x2F;校准：      过程 说明     环境校准 冰箱空载运行 24 小时稳定后，采集空箱气体 &#x2F; 图像基线，建立初始参考值   干扰抑制 记录冰箱使用时长、历史存放食物类型，动态调整基线阈值（解决长期使用后的气味残留问题）   传感器自检 每次开机或间隔 7 天自动进行传感器零点校准，补偿低温高湿环境下的漂移   特殊处理">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-04-14T13:48:00.000Z">
+<meta property="article:modified_time" content="2026-10-10T08:21:55.417Z">
+<meta property="article:author" content="Schwertlilien">
+<meta property="article:tag" content="食品计算">
+<meta name="twitter:card" content="summary"><title>食品新鲜度检测 - Schwertlilien - -----personal blog-----</title><link rel="shortcut icon" href="/img/site-icon.png"><link rel="stylesheet" href="/css/style.css?v=reading-stats-1" id="dm-light"/>
+<link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+<script src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" async></script>
+<meta name="generator" content="Hexo 7.3.0"></head><body><header><div class="top-nav" ondblclick="scrollToTop()"><div class="nav-info"><div class="nav-icon"><img id="nav-icon" src="/img/site-icon.png"/></div><div class="nav-title"><a id="nav-title" href="/" title="主页">Schwertlilien</a></div></div><div class="nav-ribbon"><div class="top-menu-expanded"><a class="top-menu-item" href="/archives"><span>归档</span></a><a class="top-menu-item" href="/categories"><span>分类</span></a><a class="top-menu-item" href="/tags"><span>标签</span></a><a class="top-menu-item" href="/popular/"><span>热门</span></a><a class="top-menu-item" href="/about"><span>关于</span></a></div><div class="top-search" onclick="toggleSearchWindow()"><div id="top-search-btn" title="搜索"><i class="icon fa-solid fa-magnifying-glass"></i><span>搜索</span></div></div><div id="top-menu-btn" onclick="openTopMenu()" title="打开菜单"><i class="fa-solid fa-bars fa-lg"></i></div></div></div></header><div id="top-menu-hidden"><div class="menu-hidden-content"><div class="menu-hidden-nav"><a class="menu-hidden-item" href="/archives"><i class="fa-solid fa-box-archive fa-sm"></i><span>归档</span></a><a class="menu-hidden-item" href="/categories"><i class="fa-regular fa-folder-open fa-sm"></i><span>分类</span></a><a class="menu-hidden-item" href="/tags"><i class="fa-solid fa-tags fa-sm"></i><span>标签</span></a><a class="menu-hidden-item" href="/popular/"><i class="fa-solid fa-paw fa-sm"></i><span>热门</span></a><a class="menu-hidden-item" href="/about"><i class="fa-solid fa-paw fa-sm"></i><span>关于</span></a></div></div><div class="menu-hidden-blank" onclick="closeTopMenu()"></div></div>
+<div class="blog-info"><div class="blog-pic"><img id="blog-pic" src="/img/site-icon.png"/></div><div class="blog-title"><i class="fa-solid fa-paw fa-2xs fa-rotate-by"></i><span>Schwertlilien</span><i class="fa-solid fa-paw fa-2xs fa-rotate-by"></i></div><div class="blog-desc">As a recoder: notes and ideas.</div></div><div class="main"><div class="main-content"><article class="post"><div class="post-title"><h1><i class="fa-solid fa-paw"></i>食品新鲜度检测</h1></div><div class="post-info"><div class="post-info-first-line"><div class="post-date"><i class="icon fa-regular fa-calendar-plus" title="发布日期"></i><time class="publish-time">2026-04-14</time><i class="icon fa-regular fa-calendar-check" title="更新日期"></i><time class="update-time">2026-10-10</time></div>
+<div class="post-categories"><i class="icon fa-regular fa-folder-open" title="分类"></i><a class="post-category" href="/categories/%E5%B7%A5%E4%BD%9C/">工作</a></div>
+<div class="post-tags"><i class="icon fa-solid fa-tags" title="标签"></i><a class="post-tag" href="/tags/%E9%A3%9F%E5%93%81%E8%AE%A1%E7%AE%97/">食品计算</a></div></div><div class="post-info-second-line"><div class="post-copyright"><i class="icon fa-brands fa-creative-commons" title="版权声明"></i><span>版权声明: </span><a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans" title="CC BY-NC-ND 4.0">署名-非商业性使用-禁止演绎 4.0</a></div>
+<div class="post-word-count"><i class="icon fa-solid fa-pen-to-square"></i><span>全文约1.7K字</span></div><div class="pageview-post article-views-live" data-url="https://schwertlin.github.io/2026/04/14/2026-4-14/" data-api="https://bsz.iirose.cn/api"><i class="icon fa-regular fa-eye"></i><span>阅读量：</span><span class="article-views-value">0</span><span class="article-views-status" role="status" aria-live="polite"></span><noscript>（需要启用 JavaScript 才能更新）</noscript></div></div></div><div class="post-content"><h1 id="食品新鲜度检测"><a href="#食品新鲜度检测" class="headerlink" title="食品新鲜度检测"></a>食品新鲜度检测</h1><p>面向对象：新鲜食材。包括蔬果、肉类、鱼类。</p>
+<h2 id="流程"><a href="#流程" class="headerlink" title="流程"></a>流程</h2><ol>
+<li>系统初始化/校准：</li>
+</ol>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th>过程</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>环境校准</strong></td>
+<td>冰箱空载运行 24 小时稳定后，采集空箱气体 / 图像基线，建立初始参考值</td>
+</tr>
+<tr>
+<td><strong>干扰抑制</strong></td>
+<td>记录冰箱使用时长、历史存放食物类型，动态调整基线阈值（解决长期使用后的气味残留问题）</td>
+</tr>
+<tr>
+<td><strong>传感器自检</strong></td>
+<td>每次开机或间隔 7 天自动进行传感器零点校准，补偿低温高湿环境下的漂移</td>
+</tr>
+<tr>
+<td><strong>特殊处理</strong></td>
+<td>冰箱开门时暂停检测，关门后延迟 10 分钟再启动，避免外界空气干扰</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ol>
+<li>采集多模态的数据和数据预处理</li>
+</ol>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th>数据类型</th>
+<th>采集参数</th>
+<th>采样频率</th>
+<th>适用场景</th>
+<th>数据预处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>气体数据</td>
+<td>NH₃(0-30ppm)、H₂S (0-10ppm)、乙醇 (0-80ppm)、三甲胺 (0-5ppm)</td>
+<td>1 次 / 16 小时（肉类）/24 小时（蔬菜）</td>
+<td>所有食品腐败检测</td>
+<td>差分放大→低通滤波→提取稳态响应峰值→基线校正</td>
+</tr>
+<tr>
+<td>图像数据</td>
+<td>RGB + 近红外 (400-1000nm)</td>
+<td>1 次 / 24 小时</td>
+<td>果蔬、肉类外观变化</td>
+<td>去噪→光照归一化→背景分割→提取颜色 / 纹理特征</td>
+</tr>
+<tr>
+<td>温湿度数据</td>
+<td>温度 (0-10℃)、湿度 (40%-80%)</td>
+<td>1 次 / 5 分钟</td>
+<td>环境补偿与模型修正</td>
+<td>—</td>
+</tr>
+<tr>
+<td>光谱数据</td>
+<td>近红外 (900-1700nm)</td>
+<td>1 次 / 48 小时</td>
+<td>肉类蛋白质 / 脂肪氧化检测</td>
+<td>散射校正→波段选择→特征峰提取</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>最后把所有不同采样频率的数据统一到相同时间轴。</p>
+<ol>
+<li><p>特征提取与模型推理</p>
+<ul>
+<li>传统方法：PCA 降维 + LDA/SVM 分类（适用于单一食品检测） </li>
+<li>深度学习：CNN-LSTM 处理时序气体数据，Transformer 融合多模态特征 </li>
+<li>食材自适应：先通过图像识别食材种类，再调用对应专用模型（解决不同食品腐败标志物差异问题）</li>
+<li>原始的电信号、图像张量和时序数据被传输至冰箱的边缘计算模块。最新的系统采用多模态AI模型，将“气体浓度梯度”与“视觉特征”进行特征级对齐。</li>
+</ul>
+</li>
+<li><p>新鲜度分级与结果输出</p>
+<ul>
+<li><strong>三级分级标准</strong>（行业通用）：<ul>
+<li><strong>新鲜</strong>：符合感官要求，TVB-N 值≤15mg/100g（肉类）</li>
+<li><strong>半新鲜</strong>：轻微变质，可食用但口感下降，TVB-N 值 15-25mg/100g</li>
+<li><strong>腐败</strong>：不可食用，TVB-N 值 &gt; 25mg/100g</li>
+</ul>
+</li>
+<li><strong>输出形式</strong>：冰箱显示屏指示灯、手机 APP 推送、语音提醒</li>
+<li><strong>预警机制</strong>：半新鲜状态提前 24 小时预警，腐败状态立即报警</li>
+<li>动态新鲜度评分（Dynamic Prediction）： 算法输出的不再是简单的“坏了/没坏”，而是结合时间序列模型（如基于阿伦尼乌斯方程的改进模型）输出 1-100 的连续新鲜度评分（Freshness Score），或估算剩余保质期（Shelf-life）。</li>
+</ul>
+</li>
+<li>反馈与模型迭代<ul>
+<li>收集用户反馈（实际食用情况），更新标注数据</li>
+<li>边缘计算节点定期上传匿名数据，云端进行模型微调</li>
+<li>引入联邦学习，在保护用户隐私的同时提升模型泛化能力</li>
+</ul>
+</li>
+</ol>
+<p>相关研究需要判断是否真实：</p>
+<p>传感器创新研究（颠覆性方向）</p>
+<ol>
+<li>智能指示标签（低成本、可视化）</li>
+</ol>
+<ul>
+<li><strong>中国农科院 2025</strong>：近红外比率荧光 + 比色双信号标签，检测硫化氢，3 分钟出结果，准确率 97.3%，成本 &lt; 0.5 元 / 个</li>
+<li><strong>北京工商大学 2025</strong>：芳香短肽 - 金属纳米组装体水凝胶传感器，”白色→红色” 荧光颜色转变，检测生物胺，响应时间 &lt; 60 秒，可通过手机 RGB 分析定量</li>
+<li><strong>中科院合肥物质院 2025</strong>：可逆水凝胶荧光传感器，使用后清水冲洗可重复利用，检测亚硝酸盐和生物胺</li>
+<li><strong>斯坦福大学 2025</strong>：食品激活微针传感器，穿透包装直接接触食品，通过 pH 变化检测腐败，适用于预包装食品</li>
+</ul>
+<ol>
+<li>纳米材料传感器（芯片级集成）</li>
+</ol>
+<ul>
+<li><strong>香港科技大学 2026</strong>：九宫格纳米传感器阵列芯片，阳极氧化铝纳米管模板 + 原子层沉积金属氧化物，同时检测 4 种核心腐败标志物，可识别 7 类混合食品，尺寸仅 1cm×1cm</li>
+<li><strong>MIT 2025</strong>：石墨烯基场效应晶体管（FET）传感器，修饰特异性抗体，检测限达 ppt 级别，可识别单个细菌代谢产物</li>
+</ul>
+<ol>
+<li>光学气体传感器（非接触、抗干扰）</li>
+</ol>
+<ul>
+<li><strong>紫外 - 红外宽波段光谱传感器</strong>：通过气体特征吸光谱同步检测多种气体，无需接触，抗干扰能力强于 MOS</li>
+<li><strong>激光吸收光谱（TDLAS）</strong>：高精度检测单一气体，适用于实验室校准，成本较高</li>
+</ul>
+<h1 id="思考可能解决方法"><a href="#思考可能解决方法" class="headerlink" title="思考可能解决方法"></a>思考可能解决方法</h1><p><strong>多模态融合</strong>：气体 + 图像 + 光谱 + 温湿度，单一模态易受干扰，多模态可互补，准确率提升 20% 以上</p>
+<p><strong>混合食品检测</strong>：通过气体解耦算法和多模态融合，解决多种食物同时存放的检测难题</p>
+<p><strong>边缘计算</strong>：实现本地实时检测，无需依赖云端，保护用户隐私</p>
+<p>下面的也是需要验证真实性的：</p>
+<p>非气体模态新鲜度检测技术（多模态融合必备）</p>
+<ol>
+<li>计算机视觉技术（最易落地）</li>
+</ol>
+<ul>
+<li><strong>RGB 图像</strong>：提取颜色（CIE Lab*）、纹理（LBP、GLCM）、形状特征，识别果蔬腐烂、肉类变色</li>
+<li><strong>多光谱成像</strong>：400-1000nm 波段，检测叶绿素荧光衰减、水分分布，预测果蔬货架期准确率达 92%</li>
+<li><strong>高光谱成像</strong>：获取三维数据立方体（x,y,λ），同时包含空间和光谱信息，可检测肉类表面微生物分布，准确率达 98%</li>
+<li><strong>最新进展</strong>：CMOS 基高光谱成像传感器（2025），集成到手机和冰箱中，将肉类新鲜度转化为可测量的 “新鲜度指数（FI）”</li>
+</ul>
+<ol>
+<li>光谱技术（无损、定量）</li>
+</ol>
+<ul>
+<li><strong>近红外光谱（NIR）</strong>：分析脂肪氧化、蛋白质降解产生的特征吸收峰（1700-2500cm⁻¹），预测肉类 TVB-N 值误差 &lt; 5%</li>
+<li><strong>拉曼光谱</strong>：检测分子振动光谱，特异性高，可区分不同种类的腐败产物</li>
+<li><strong>激光诱导击穿光谱（LIBS）</strong>：非接触式元素分析，可检测包装内食品，适用于密封包装检测</li>
+</ul>
+<ol>
+<li>其他非接触技术</li>
+</ol>
+<ul>
+<li><strong>质构传感器</strong>：通过检测食品硬度、弹性变化评估新鲜度，适用于肉类和果蔬</li>
+<li><strong>介电传感器</strong>：测量食品介电常数变化，反映水分含量和细胞结构完整性</li>
+<li><strong>温湿度传感器</strong>：基础但必不可少，用于环境补偿和模型修正，预测食品腐败速率</li>
+</ul>
+</div><div class="post-end"><div class="post-prev"><a href="/2026/04/17/2026-4-17-DeepseekMoE/" title="上一篇文章"><i class="fa-solid fa-chevron-left fa-lg"></i></a></div><div class="post-next"><a href="/2026/04/11/2026-4-11%E2%80%94RL/" title="下一篇文章"><i class="fa-solid fa-chevron-right fa-lg"></i></a></div></div></article><div class="comment" id="comment"><script src="https://giscus.app/client.js" data-repo="SchwertLin/SwertLin_Blog_Comment" data-repo-id="R_kgDONXjrCQ" data-category="Announcements" data-category-id="DIC_kwDONXjrCc4Cky9X" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="zh-CN" crossorigin="anonymous" async="async"></script></div><div id="post-toc"><aside class="toc-aside"><div class="toc-title"><span><i class="fa-solid fa-paw"></i>目录</span></div><div class="toc-container" id="toc-body"><ol class="toc-content"><li class="toc-content-item toc-content-level-1"><a class="toc-content-link" href="#%E9%A3%9F%E5%93%81%E6%96%B0%E9%B2%9C%E5%BA%A6%E6%A3%80%E6%B5%8B"><span class="toc-content-number">1.</span> <span class="toc-content-text">食品新鲜度检测</span></a><ol class="toc-content-child"><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#%E6%B5%81%E7%A8%8B"><span class="toc-content-number">1.1.</span> <span class="toc-content-text">流程</span></a></li></ol></li><li class="toc-content-item toc-content-level-1"><a class="toc-content-link" href="#%E6%80%9D%E8%80%83%E5%8F%AF%E8%83%BD%E8%A7%A3%E5%86%B3%E6%96%B9%E6%B3%95"><span class="toc-content-number">2.</span> <span class="toc-content-text">思考可能解决方法</span></a></li></ol></div></aside><div class="toc-blank" onclick="tocToggle()"></div></div><script type="text/x-mathjax-config">MathJax.Hub.Config({
+  tex2jax: {
+    inlineMath: [ ['$','$'], ["\\(","\\)"]  ],
+    displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+    processEscapes: true,
+    skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+  }
+});
+MathJax.Hub.Queue(function() {
+  var all = MathJax.Hub.getAllJax(), i;
+  for(i=0; i < all.length; i += 1) {
+    all[i].SourceElement().parentNode.className += ' has-jax';
+  }
+});
+</script><script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.8/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async="async"></script></div></div><div id="tool-bar"><div id="tool-bar-main"><div id="tool-toggle" onclick="toolToggle()" title="设置"><i class="fa-solid fa-gear"></i></div><div id="toc-toggle" onclick="tocToggle()" title="目录"><i class="fa-solid fa-list-ul"></i></div><div id="go-to-comment" onclick="gotoComment()" title="评论"><i class="fa-regular fa-message fa-flip-horizontal"></i></div><div id="back-to-top" onclick="scrollToTop()" title="返回顶部"><i class="fa-solid fa-chevron-up"></i></div></div><div id="tool-bar-more" style="display: none;"><div id="darkmode-switch" onclick="darkmodeSwitch()" title="深色模式"><i class="fa-solid fa-circle-half-stroke"></i></div><div id="font-size-increase" onclick="fontSizeIncrease()" title="放大字体"><i class="fa-solid fa-plus"></i></div><div id="font-size-decrease" onclick="fontSizeDecrease()" title="缩小字体"><i class="fa-solid fa-minus"></i></div></div></div><div id="search-panel"><div class="search-container"><div class="search-head"><div class="search-title"><span><i class="fa-solid fa-paw"></i>搜索</span></div><div class="search-close-btn" onclick="toggleSearchWindow()"><i class="fa-regular fa-circle-xmark"></i></div></div><div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input id="search-input" type="text" placeholder="请输入需要搜索的内容……" value=""/></div><div class="search-body"><div id="search-count">匹配结果数: </div><div id="search-result"></div><div id="search-result-empty">未搜索到匹配的文章。</div></div></div></div><footer><div class="footer-content"><div class="copyright-info"><i class="fa-regular fa-copyright fa-xs"></i><span>2022 - 2026 </span><a href="/about">Schwertlilien</a><i class="fa-solid fa-cat fa-sm"></i><span>Powered by </span><a href="https://hexo.io/" target="_blank">Hexo</a><span> &amp; </span><a href="https://github.com/chanwj/hexo-theme-meow" target="_blank" title="v2.1.0">Theme Meow</a></div><div class="pageview-site"><span id="busuanzi_container_site_pv">总访问量 : <span id="busuanzi_value_site_pv"><i class="fa-solid fa-spinner"></i></span></span><span id="busuanzi_container_site_uv">总访客数 : <span id="busuanzi_value_site_uv"><i class="fa-solid fa-spinner"></i></span></span></div></div></footer>
+<script>const GLOBAL_CONFIG = {
+  comment: { theme: 'preferred_color_scheme'}
+}
+</script>
+<script src="/js/third-party/darkmode.js"></script>
+<script>var options = {
+  dark: '/css/darkmode.css',
+  startAt: '24:00',
+  endAt: '06:00',
+  checkSystemScheme: 'false',
+  saveOnToggle: 'true'
+};
+var darkMode = new DarkMode(options);
+// change comment theme synchronously 同步修改评论区主题
+if (darkMode.getMode() == "dark" && (true || true)) {
+  if (document.getElementById('comment')) {
+    document.getElementById('comment').getElementsByTagName('script')[0].setAttribute('data-theme', 'noborder_dark');
+  }
+}
+</script><script>if (localStorage.getItem('font-size')) {
+  document.querySelector('.post-content').style.fontSize = localStorage.getItem('font-size') + 'px';
+}
+</script>
+<script src="/js/theme/tool-bar.js"></script>
+
+
+<script src="/js/theme/menu.js"></script>
+<script src="/js/theme/article-views.js" defer="defer"></script>
+<script src="/js/third-party/clipboard.min.js"></script>
+
+
+<script src="/js/theme/copy.js"></script>
+<script>copyCode();
+</script>
+<script src="/js/jquery-3.7.1.min.js"></script>
+
+
+<script src="/js/theme/search.js"></script>
+<script>searchFunc('/search.xml', 'search-input', 'search-result');
+</script></body></html>

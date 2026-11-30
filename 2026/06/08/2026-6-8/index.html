@@ -1,0 +1,823 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="author" content="Schwertlilien"/><meta name="keyword"/><meta name="description" content="面向AIOps故障处理流程的上下文压缩一、任务定义1.1 两个任务定义方向A：故障日志语义压缩（Log → 异常检测&#x2F;分类 阶段）  任务定义：在故障发生后，系统产生的原始HiLog日志被采集后，需要先经过异常检测判定故障类型，再将日志传入下游Skill&#x2F;Agent执行修复。当前的痛点是日志过长，超出LLM上下文窗口。现有做法是基于规则去重（如Drain模板化 + 重复日志删除），但去重后日志仍然">
+<meta property="og:type" content="article">
+<meta property="og:title" content="2026-6-8">
+<meta property="og:url" content="https://schwertlin.github.io/2026/06/08/2026-6-8/index.html">
+<meta property="og:site_name" content="Schwertlilien">
+<meta property="og:description" content="面向AIOps故障处理流程的上下文压缩一、任务定义1.1 两个任务定义方向A：故障日志语义压缩（Log → 异常检测&#x2F;分类 阶段）  任务定义：在故障发生后，系统产生的原始HiLog日志被采集后，需要先经过异常检测判定故障类型，再将日志传入下游Skill&#x2F;Agent执行修复。当前的痛点是日志过长，超出LLM上下文窗口。现有做法是基于规则去重（如Drain模板化 + 重复日志删除），但去重后日志仍然">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-06-08T01:58:23.000Z">
+<meta property="article:modified_time" content="2026-10-10T08:25:44.793Z">
+<meta property="article:author" content="Schwertlilien">
+<meta property="article:tag" content="鸿蒙可靠性">
+<meta name="twitter:card" content="summary"><title>2026-6-8 - Schwertlilien - -----personal blog-----</title><link rel="shortcut icon" href="/img/site-icon.png"><link rel="stylesheet" href="/css/style.css?v=reading-stats-1" id="dm-light"/>
+<link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+<script src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" async></script>
+<meta name="generator" content="Hexo 7.3.0"></head><body><header><div class="top-nav" ondblclick="scrollToTop()"><div class="nav-info"><div class="nav-icon"><img id="nav-icon" src="/img/site-icon.png"/></div><div class="nav-title"><a id="nav-title" href="/" title="主页">Schwertlilien</a></div></div><div class="nav-ribbon"><div class="top-menu-expanded"><a class="top-menu-item" href="/archives"><span>归档</span></a><a class="top-menu-item" href="/categories"><span>分类</span></a><a class="top-menu-item" href="/tags"><span>标签</span></a><a class="top-menu-item" href="/popular/"><span>热门</span></a><a class="top-menu-item" href="/about"><span>关于</span></a></div><div class="top-search" onclick="toggleSearchWindow()"><div id="top-search-btn" title="搜索"><i class="icon fa-solid fa-magnifying-glass"></i><span>搜索</span></div></div><div id="top-menu-btn" onclick="openTopMenu()" title="打开菜单"><i class="fa-solid fa-bars fa-lg"></i></div></div></div></header><div id="top-menu-hidden"><div class="menu-hidden-content"><div class="menu-hidden-nav"><a class="menu-hidden-item" href="/archives"><i class="fa-solid fa-box-archive fa-sm"></i><span>归档</span></a><a class="menu-hidden-item" href="/categories"><i class="fa-regular fa-folder-open fa-sm"></i><span>分类</span></a><a class="menu-hidden-item" href="/tags"><i class="fa-solid fa-tags fa-sm"></i><span>标签</span></a><a class="menu-hidden-item" href="/popular/"><i class="fa-solid fa-paw fa-sm"></i><span>热门</span></a><a class="menu-hidden-item" href="/about"><i class="fa-solid fa-paw fa-sm"></i><span>关于</span></a></div></div><div class="menu-hidden-blank" onclick="closeTopMenu()"></div></div>
+<div class="blog-info"><div class="blog-pic"><img id="blog-pic" src="/img/site-icon.png"/></div><div class="blog-title"><i class="fa-solid fa-paw fa-2xs fa-rotate-by"></i><span>Schwertlilien</span><i class="fa-solid fa-paw fa-2xs fa-rotate-by"></i></div><div class="blog-desc">As a recoder: notes and ideas.</div></div><div class="main"><div class="main-content"><article class="post"><div class="post-title"><h1><i class="fa-solid fa-paw"></i>2026-6-8</h1></div><div class="post-info"><div class="post-info-first-line"><div class="post-date"><i class="icon fa-regular fa-calendar-plus" title="发布日期"></i><time class="publish-time">2026-06-08</time><i class="icon fa-regular fa-calendar-check" title="更新日期"></i><time class="update-time">2026-10-10</time></div>
+<div class="post-categories"><i class="icon fa-regular fa-folder-open" title="分类"></i><a class="post-category" href="/categories/%E5%8D%8E%E4%B8%BA%E5%AE%9E%E4%B9%A0/">华为实习</a></div>
+<div class="post-tags"><i class="icon fa-solid fa-tags" title="标签"></i><a class="post-tag" href="/tags/%E9%B8%BF%E8%92%99%E5%8F%AF%E9%9D%A0%E6%80%A7/">鸿蒙可靠性</a></div></div><div class="post-info-second-line"><div class="post-copyright"><i class="icon fa-brands fa-creative-commons" title="版权声明"></i><span>版权声明: </span><a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans" title="CC BY-NC-ND 4.0">署名-非商业性使用-禁止演绎 4.0</a></div>
+<div class="post-word-count"><i class="icon fa-solid fa-pen-to-square"></i><span>全文约1.0W字</span></div><div class="pageview-post article-views-live" data-url="https://schwertlin.github.io/2026/06/08/2026-6-8/" data-api="https://bsz.iirose.cn/api"><i class="icon fa-regular fa-eye"></i><span>阅读量：</span><span class="article-views-value">0</span><span class="article-views-status" role="status" aria-live="polite"></span><noscript>（需要启用 JavaScript 才能更新）</noscript></div></div></div><div class="post-content"><h1 id="面向AIOps故障处理流程的上下文压缩"><a href="#面向AIOps故障处理流程的上下文压缩" class="headerlink" title="面向AIOps故障处理流程的上下文压缩"></a>面向AIOps故障处理流程的上下文压缩</h1><h2 id="一、任务定义"><a href="#一、任务定义" class="headerlink" title="一、任务定义"></a>一、任务定义</h2><h3 id="1-1-两个任务定义"><a href="#1-1-两个任务定义" class="headerlink" title="1.1 两个任务定义"></a>1.1 两个任务定义</h3><p><strong>方向A：故障日志语义压缩（Log → 异常检测/分类 阶段）</strong></p>
+<ul>
+<li><strong>任务定义</strong>：在故障发生后，系统产生的原始HiLog日志被采集后，需要先经过异常检测判定故障类型，再将日志传入下游Skill/Agent执行修复。当前的痛点是日志过长，超出LLM上下文窗口。现有做法是基于规则去重（如Drain模板化 + 重复日志删除），但去重后日志仍然过长。你希望进一步做<strong>语义层面的日志压缩</strong>——找到所有故障日志中的共性结构，利用LLM或自训练模型进行信息摘要/浓缩。</li>
+<li><strong>核心挑战</strong>：不同大类故障、不同子类故障关注的日志重点不同。例如，网络故障关注的是IP、端口、超时信息，而内存故障关注的是地址、分配量、OOM信号。对所有日志做统一的”共性压缩”可能导致丢失故障特异性信息。</li>
+<li><strong>本质问题</strong>：这是一个<strong>有损信息压缩 + 故障类型条件依赖</strong>的问题——压缩策略需要根据故障类型动态调整，而故障类型本身是压缩后才能判断的，形成了鸡与蛋的循环。</li>
+</ul>
+<p><strong>方向B：RCA-to-Repair上下文Token压缩（根因分析 → 代码修复 阶段）</strong></p>
+<ul>
+<li><strong>任务定义</strong>：在你描述的流水线中（日志 → 源代码 → 天灵RCA Agent → 定界报告 → 定位报告 → 修复代码），根因分析完成后会产出一个定位结果，该结果关联到一个代码库。通过链式Trace追踪，形成一个图/树结构，每个节点可能对应一个相关代码模块。将全部上下文（Trace图 + 多个代码库片段）直接投喂给LLM进行代码修复时，上下文长度远超窗口限制，导致修复效果差。你希望在RCA输出与代码修复LLM输入之间，加入一个<strong>上下文Token压缩</strong>步骤。</li>
+<li><strong>核心挑战</strong>：不同于通用文本压缩，代码上下文的信息密度极高，且修复所需的”最小充分上下文”（Minimal Sufficient Context）因Bug类型而异。盲目压缩可能删除关键的修复依赖信息。</li>
+<li><strong>本质问题</strong>：这是一个<strong>代码感知的任务条件化上下文裁剪</strong>问题——需要在理解故障类型和修复意图的前提下，保留代码中的修复所需依赖，剔除无关代码。</li>
+</ul>
+<h3 id="1-2-可行性对比"><a href="#1-2-可行性对比" class="headerlink" title="1.2 可行性对比"></a>1.2 可行性对比</h3><p><strong>方向B（RCA-to-Repair上下文压缩）的可行性显著高于方向A</strong>，理由如下：</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>方向A（日志语义压缩）</th>
+<th>方向B（RCA-to-Repair上下文压缩）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>任务定义清晰度</td>
+<td>模糊——“共性”因故障类型而异，难以统一建模</td>
+<td>清晰——已有明确的上下游接口（RCA输出 → 代码修复输入）</td>
+</tr>
+<tr>
+<td>文献支撑度</td>
+<td>日志压缩主要在存储层面（DeLog等），语义压缩针对故障诊断的工作极少</td>
+<td>SWEzze、LongCodeZip、SWE-Pruner、LLMLingua系列已形成研究热点</td>
+</tr>
+<tr>
+<td>创新空间</td>
+<td>需要解决”压缩策略-故障类型”循环依赖，缺少已有基线</td>
+<td>可以在现有代码压缩方法上融合AIOps领域特性（Trace结构、故障上下文）</td>
+</tr>
+<tr>
+<td>评估可行性</td>
+<td>缺少标准评估基准和Ground Truth</td>
+<td>可以构建评估基准（修复成功率、Token缩减率）</td>
+</tr>
+<tr>
+<td>产出预期</td>
+<td>不确定性高，可能仅获得否定结论</td>
+<td>大概率能获得正面结论，且有多个已发表工作可作为对比基线</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="1-3-推荐方向"><a href="#1-3-推荐方向" class="headerlink" title="1.3 推荐方向"></a>1.3 推荐方向</h3><p><strong>推荐主攻方向B</strong>，同时将方向A的日志筛选/过滤思想作为辅助前处理模块纳入整体框架。</p>
+<p><strong>推荐课题题目</strong>：</p>
+<blockquote>
+<p><strong>面向AIOps故障修复的代码上下文感知压缩方法研究——以HarmonyOS HiLog故障链为例</strong></p>
+</blockquote>
+<p><strong>备选题目</strong>：</p>
+<ul>
+<li>基于故障Trace结构的LLM代码修复上下文裁剪方法研究</li>
+<li>融合故障定位信息的代码上下文压缩在自动化故障修复中的应用</li>
+</ul>
+<h3 id="1-4-研究边界界定"><a href="#1-4-研究边界界定" class="headerlink" title="1.4 研究边界界定"></a>1.4 研究边界界定</h3><p><strong>本研究做什么</strong>：</p>
+<ul>
+<li>设计面向AIOps故障修复场景的代码上下文压缩框架</li>
+<li>利用RCA输出的故障Trace结构（图/树）指导压缩策略</li>
+<li>融合日志关键信息提取（LoFI思想）作为压缩上下文的辅助信号</li>
+<li>在HarmonyOS HiLog故障数据上验证方法有效性</li>
+</ul>
+<p><strong>本研究不做什么</strong>：</p>
+<ul>
+<li>不做通用文本压缩或通用Prompt压缩（已有LLMLingua系列）</li>
+<li>不做日志异常检测本身（上游已完成）</li>
+<li>不做RCA根因分析本身（上游已完成）</li>
+<li>不做LLM模型本身的训练或微调（使用现有LLM作为下游消费者）</li>
+</ul>
+<hr>
+<h2 id="二、研究价值"><a href="#二、研究价值" class="headerlink" title="二、研究价值"></a>二、研究价值</h2><h3 id="2-1-理论价值"><a href="#2-1-理论价值" class="headerlink" title="2.1 理论价值"></a>2.1 理论价值</h3><ol>
+<li><strong>填补AIOps领域”RCA-to-Repair”中间环节的研究空白</strong>。现有AIOps研究集中在异常检测、根因分析、自动修复三个独立阶段，但RCA输出到修复输入之间的上下文工程（Context Engineering）几乎未被系统研究。本研究首次将代码上下文压缩问题形式化为AIOps流水线的关键中间件问题。</li>
+<li><strong>拓展代码上下文压缩的任务感知维度</strong>。现有代码压缩方法（SWEzze、LongCodeZip）主要面向通用Issue Resolution场景，缺少对故障链式Trace结构的利用。本研究引入故障Trace拓扑信息作为压缩信号，丰富了”任务条件化压缩”的理论框架。</li>
+<li><strong>建立”日志信号-代码上下文”跨模态关联的压缩理论</strong>。日志中的故障描述信息（FID/FIP）可以指导代码上下文中哪些模块更可能包含修复依赖，这种跨模态信号融合在压缩领域尚属空白。</li>
+</ol>
+<h3 id="2-2-应用价值"><a href="#2-2-应用价值" class="headerlink" title="2.2 应用价值"></a>2.2 应用价值</h3><ol>
+<li><strong>直接降低故障修复的LLM调用成本</strong>。参考SWEzze的实验结果，在约6倍压缩率下可将Token预算降低51.8%-71.3%，同时提升修复成功率5.0%-9.2%。应用于工业级AIOps平台（如鸿蒙天灵RCA Agent），可显著降低大规模故障处理的运营成本。</li>
+<li><strong>缩短故障平均修复时间（MTTR）</strong>。减少上下文长度意味着LLM推理延迟降低，配合更精准的上下文输入，可以提高一次修复成功率，减少人工干预。</li>
+<li><strong>提升HarmonyOS生态的自动化运维能力</strong>。针对HiLog日志体系的特定优化，可直接集成到现有鸿蒙DFX子系统的Skill/Agent体系中。</li>
+</ol>
+<h3 id="2-3-创新点"><a href="#2-3-创新点" class="headerlink" title="2.3 创新点"></a>2.3 创新点</h3><p><strong>创新点1（方法创新）：基于故障Trace拓扑的代码上下文感知裁剪算法</strong></p>
+<ul>
+<li>利用RCA阶段输出的链式Trace结构（服务调用图/依赖树），计算每个代码节点对根因的”贡献度”，以此指导代码上下文的保留/裁剪决策。</li>
+<li>区别于SWEzze的纯数据驱动方法，本方法融入了AIOps领域的先验结构知识。</li>
+</ul>
+<p><strong>创新点2（组合创新）：日志故障指示信息引导的跨模态压缩信号融合</strong></p>
+<ul>
+<li>借鉴LoFI提取的FID（故障指示描述）和FIP（故障指示参数），将日志中的故障关键信息作为辅助信号，帮助代码压缩模块判断哪些代码区域更可能包含修复依赖。</li>
+<li>这是日志分析与代码压缩的首次跨模态结合。</li>
+</ul>
+<p><strong>创新点3（应用创新）：面向HiLog结构化日志的领域适配压缩策略</strong></p>
+<ul>
+<li>HiLog具有独特的结构化格式（domain + tag + level + 隐私标记），可以利用这些结构化字段实现比通用日志更精准的信息筛选和优先级排序，设计HiLog专用的预过滤策略。</li>
+</ul>
+<hr>
+<h2 id="三、相关工作"><a href="#三、相关工作" class="headerlink" title="三、相关工作"></a>三、相关工作</h2><h3 id="3-1-日志分析与压缩领域"><a href="#3-1-日志分析与压缩领域" class="headerlink" title="3.1 日志分析与压缩领域"></a>3.1 日志分析与压缩领域</h3><p><strong>3.1.1 日志解析（Log Parsing）——基础前处理</strong></p>
+<p>日志解析是将非结构化日志消息转换为结构化事件模板的过程，是所有下游日志分析任务的基础。主流方法包括：</p>
+<ul>
+<li><strong>语法驱动方法</strong>：Drain算法是当前工业界最广泛使用的流式日志解析器，通过固定深度树结构实现高效模板提取。Drain3是其生产级实现，支持持续更新和参数提取。</li>
+<li><strong>语义驱动方法</strong>：LLM-SrcLog（2025）提出从源代码而非日志消息中主动提取模板，实现部署前的模板准备。LLMParser探索了使用LLM进行日志解析的可行性。Lemur利用熵采样和思维链合并进行日志解析。</li>
+<li><strong>核心发现</strong>：日志解析精度的提高并不必然带来更好的压缩率（DeLog的实证发现），真正影响压缩效率的是有效的模式分组和编码策略。</li>
+</ul>
+<p><strong>3.1.2 日志压缩（Log Compression）——存储层面</strong></p>
+<p>传统日志压缩主要解决存储问题，是无损压缩：</p>
+<ul>
+<li><strong>DeLog（2026，SOTA）</strong>：提出Pattern Signature Synthesis机制，通过单遍扫描合成动态特征池，实现日志Token的模式同质分组。在16个公开和10个生产数据集上达到最优压缩率和速度。</li>
+<li><strong>LogGrep、LogArchive、Cowic、MLC</strong>等：从日志数据中提取特征进行压缩。</li>
+<li><strong>关键区别</strong>：这些方法追求的是存储级无损压缩，与你需要的”语义级有损压缩用于LLM输入”是完全不同的任务。</li>
+</ul>
+<p><strong>3.1.3 日志故障信息提取——直接相关</strong></p>
+<ul>
+<li><strong>LoFI（ISSRE 2024）</strong>：提出两阶段方法，第一阶段通过日志级别筛选和语义相似度进行粗粒度过滤，第二阶段使用微调的UniXcoder提取FID和FIP。在工业数据集上F1达62.8-87.4，远超ChatGPT的49.6。</li>
+<li><strong>ScalaLog（ICASSP 2025）</strong>：基于RAG的可扩展日志故障诊断方法，使用LLM摘要提取日志关键信息，结合样本增强和CoT提示进行故障诊断。</li>
+<li><strong>L4（FSE 2025）</strong>：面向大规模LLM训练故障的日志分析框架，利用跨任务、空间和时间三种模式识别故障指示日志，F1达87.3%。</li>
+<li><strong>LogSage（2025）</strong>：设计了日志预处理管道，包括关键日志过滤（关键词匹配 + 日志尾部优先 + 对比成功日志的diff）和上下文扩展。</li>
+</ul>
+<h3 id="3-2-LLM上下文-Prompt压缩领域"><a href="#3-2-LLM上下文-Prompt压缩领域" class="headerlink" title="3.2 LLM上下文/Prompt压缩领域"></a>3.2 LLM上下文/Prompt压缩领域</h3><p><strong>3.2.1 通用Prompt压缩方法</strong></p>
+<ul>
+<li><strong>LLMLingua系列（Microsoft，2023-2024）</strong>：基于小模型困惑度评估Token冗余度的从粗到细的压缩算法。LLMLingua在20倍压缩率下仅损失1.5个点。LLMLingua-2将压缩形式化为Token分类任务，使用BERT编码器实现任务无关压缩，速度提升3-6倍。</li>
+<li><strong>C3（美团，2025）</strong>：Context Cascade Compression，纯文本压缩管道，用小型LLM将文本蒸馏为Latent Tokens。在20倍压缩下保持98.4%精度，远超DeepSeek-OCR的59.1%。核心洞察：高压缩率的本质在于Latent Tokens而非视觉模态。</li>
+<li><strong>Sentinel Tokens（2023）</strong>：引入特殊压缩标记，通过修改因果注意力掩码将长Token序列压缩为紧凑表示。</li>
+<li><strong>LTSC（2025）</strong>：无损Token序列压缩，通过Meta-Tokens实现，适用于代码修复等需要保留完整字符的场景。</li>
+</ul>
+<p><strong>3.2.2 代码专用上下文压缩方法——高度相关</strong></p>
+<ul>
+<li><strong>SWEzze（2026，最新SOTA）</strong>：提出Oracle-guided Code Distillation（OCD），结合遗传算法和层次化Delta Debugging搜索最小充分上下文。在SWE-bench Verified上，约6倍压缩率，Token降低51.8%-71.3%，修复率提升5.0%-9.2%。核心思想：压缩目标是保留修复充分性（sufficiency），而非最大化Token缩减或相似度。</li>
+<li><strong>LongCodeZip（2025）</strong>：层次化代码专用压缩器，先按条件困惑度排序函数级代码块，再用背包算法进行细粒度块级剪枝。</li>
+<li><strong>SWE-Pruner（2026）</strong>：微调轻量级重排序器，对每个Token评估任务条件化相关性，剪枝低分行。</li>
+<li><strong>TestART（2024）</strong>：通过保留方法签名、删除方法体来压缩代码上下文，保持代码结构描述能力。</li>
+</ul>
+<h3 id="3-3-RCA与自动修复领域"><a href="#3-3-RCA与自动修复领域" class="headerlink" title="3.3 RCA与自动修复领域"></a>3.3 RCA与自动修复领域</h3><ul>
+<li><strong>Praxis（2026）</strong>：集成程序分析与可观测性的RCA Agent，核心是在两种图结构上进行LLM驱动的结构遍历——服务依赖图（SDG）和Hammock-Block PDG。PDG为代码级分析提供高效结构表示。</li>
+<li><strong>TAMO（2025）</strong>：使用工具辅助的LLM Agent进行细粒度RCA，明确指出LLM上下文窗口限制是处理大规模观测数据的关键挑战。</li>
+<li><strong>MicroRCA-Agent（2025）</strong>：使用对称比率过滤策略结合层次化LLM分析，显著减少上下文长度。</li>
+<li><strong>RCAgent</strong>：工具增强的自主Agent框架，利用日志和代码数据进行根因分析。</li>
+</ul>
+<h3 id="3-4-HiLog日志系统特性"><a href="#3-4-HiLog日志系统特性" class="headerlink" title="3.4 HiLog日志系统特性"></a>3.4 HiLog日志系统特性</h3><ul>
+<li><strong>HiLog</strong>是OpenHarmony的核心日志系统，位于DFX子系统中，采用C/S架构和环形缓冲区设计。</li>
+<li><strong>结构化格式固定</strong>：每条日志包含时间戳、PID、TID、日志级别（D/I/W/E/F）、domainID（如A03200）、Tag、日志内容。示例：<code>04-19 17:02:14.735 5394 5394 I A03200/testTag: this is a info level hilog</code></li>
+<li><strong>隐私标记机制</strong>：参数可标记为<code>%&#123;public&#125;</code>或<code>%&#123;private&#125;</code>，private参数在日志输出时会被脱敏。</li>
+<li><strong>与Android Log的对比</strong>：基础架构相似但性能优化显著——写入吞吐量比Android Log提升114%（1500 KB/s vs 700 KB/s），持久化压缩率3.5%，丢包率小于6‰。</li>
+<li><strong>App日志 vs 系统日志</strong>：HiLog主要服务于系统框架和服务的日志（格式统一），而App报错可能包含应用自定义格式的异常堆栈信息，格式不完全一致，但整体日志框架（时间戳 + PID/TID + Level + Domain/Tag）是统一的。</li>
+<li><strong>单条日志限制</strong>：最大4096字符，超出截断。Tag最多31字节。</li>
+<li><strong>流量控制</strong>：有LOGLIMIT超限机制，进程日志量过大会触发限制。</li>
+</ul>
+<h3 id="3-5-现有研究的核心短板与未解决问题"><a href="#3-5-现有研究的核心短板与未解决问题" class="headerlink" title="3.5 现有研究的核心短板与未解决问题"></a>3.5 现有研究的核心短板与未解决问题</h3><ol>
+<li><strong>代码压缩方法缺乏AIOps场景适配</strong>：SWEzze等方法面向通用GitHub Issue Resolution，不利用故障链式Trace结构和日志信号。</li>
+<li><strong>日志信息提取与代码上下文压缩脱节</strong>：LoFI提取的FID/FIP未被用于指导下游代码压缩。</li>
+<li><strong>缺少针对操作系统级故障（如HiLog）的压缩研究</strong>：现有工作主要面向云原生微服务场景。</li>
+<li><strong>Trace结构的图/树拓扑信息未被压缩方法利用</strong>：RCA输出的Trace天然提供了代码节点间的依赖关系和距离根因的跳数，这些拓扑信号是强有力的压缩指导信号。</li>
+</ol>
+<h3 id="3-6-后续需要精读的核心文献方向"><a href="#3-6-后续需要精读的核心文献方向" class="headerlink" title="3.6 后续需要精读的核心文献方向"></a>3.6 后续需要精读的核心文献方向</h3><div class="table-container">
+<table>
+<thead>
+<tr>
+<th>优先级</th>
+<th>文献方向</th>
+<th>推荐精读文献</th>
+<th>阅读目的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P0</td>
+<td>代码上下文压缩</td>
+<td>SWEzze (2026), LongCodeZip (2025), SWE-Pruner (2026)</td>
+<td>方法设计基线</td>
+</tr>
+<tr>
+<td>P0</td>
+<td>通用Prompt压缩</td>
+<td>LLMLingua-2 (2024), C3 (2025)</td>
+<td>压缩理论框架</td>
+</tr>
+<tr>
+<td>P1</td>
+<td>日志信息提取</td>
+<td>LoFI (2024), ScalaLog (2025), L4 (2025)</td>
+<td>日志信号利用</td>
+</tr>
+<tr>
+<td>P1</td>
+<td>RCA与自动修复</td>
+<td>Praxis (2026), TAMO (2025), MicroRCA-Agent (2025)</td>
+<td>上下游流水线设计</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>日志解析与压缩</td>
+<td>DeLog (2026), Drain3</td>
+<td>前处理技术</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>HiLog系统</td>
+<td>HiLog论文 (软件学报2024)</td>
+<td>领域数据特性</td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr>
+<h2 id="四、研究内容"><a href="#四、研究内容" class="headerlink" title="四、研究内容"></a>四、研究内容</h2><h3 id="4-1-研究内容"><a href="#4-1-研究内容" class="headerlink" title="4.1 研究内容"></a>4.1 研究内容</h3><p><strong>研究内容1：AIOps故障修复流水线中上下文瓶颈的形式化分析</strong></p>
+<p>解决问题：当前AIOps流水线中，RCA输出到代码修复输入之间的上下文膨胀问题缺乏系统化的量化分析。</p>
+<p>研究目标：</p>
+<ul>
+<li>对HiLog故障场景下的Trace结构进行统计分析（平均节点数、代码量、Token总量）</li>
+<li>量化不同故障类型下上下文膨胀的分布特征</li>
+<li>形式化定义”最小充分修复上下文”问题</li>
+</ul>
+<p><strong>研究内容2：基于故障Trace拓扑的代码上下文相关性建模</strong></p>
+<p>解决问题：现有代码压缩方法不利用故障链式Trace的图/树结构信息来判断代码节点的重要性。</p>
+<p>研究目标：</p>
+<ul>
+<li>将RCA输出的Trace结构建模为有向图/树</li>
+<li>设计基于图结构特征（深度、中心性、根因距离）的代码节点相关性评分算法</li>
+<li>区分”直接修复相关”和”间接上下文依赖”的代码节点</li>
+</ul>
+<p><strong>研究内容3：日志故障信号引导的跨模态压缩信号融合</strong></p>
+<p>解决问题：日志中的故障描述信息（FID/FIP）蕴含了指向特定代码区域的信号，但未被代码压缩方法利用。</p>
+<p>研究目标：</p>
+<ul>
+<li>从HiLog故障日志中提取故障指示信息（适配HiLog结构化字段）</li>
+<li>将FID/FIP映射到代码空间（通过错误消息→代码定位）</li>
+<li>设计日志信号与Trace拓扑信号的融合策略</li>
+</ul>
+<p><strong>研究内容4：面向故障修复的代码上下文压缩算法设计</strong></p>
+<p>解决问题：综合利用上述两类信号（Trace拓扑 + 日志故障信息），设计完整的压缩算法。</p>
+<p>研究目标：</p>
+<ul>
+<li>设计多级压缩策略：粗粒度（Trace节点级裁剪）→ 细粒度（代码函数/方法级裁剪）→ 精细级（代码行级裁剪）</li>
+<li>融合故障类型先验知识设计自适应压缩率</li>
+<li>确保压缩后的上下文保留修复充分性</li>
+</ul>
+<p><strong>研究内容5：HiLog故障场景下的实验验证与评估</strong></p>
+<p>解决问题：验证所提方法在真实HarmonyOS故障场景中的有效性。</p>
+<p>研究目标：</p>
+<ul>
+<li>构建HiLog故障修复评估数据集</li>
+<li>与SWEzze、LLMLingua-2、LongCodeZip等基线方法进行对比</li>
+<li>通过消融实验验证各模块贡献</li>
+</ul>
+<h3 id="4-2-研究框架"><a href="#4-2-研究框架" class="headerlink" title="4.2 研究框架"></a>4.2 研究框架</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br></pre></td><td class="code"><pre><span class="line">层级1: 问题形式化</span><br><span class="line">└── 1.1 AIOps故障修复流水线分析</span><br><span class="line">└── 1.2 上下文瓶颈量化</span><br><span class="line">└── 1.3 &quot;最小充分修复上下文&quot;问题定义</span><br><span class="line"></span><br><span class="line">层级2: 压缩信号建模</span><br><span class="line">├── 2.1 故障Trace拓扑信号</span><br><span class="line">│   ├── 服务调用图构建</span><br><span class="line">│   ├── 代码节点相关性评分</span><br><span class="line">│   └── 修复依赖路径识别</span><br><span class="line">└── 2.2 日志故障指示信号</span><br><span class="line">    ├── HiLog结构化字段解析</span><br><span class="line">    ├── FID/FIP提取（适配HiLog）</span><br><span class="line">    └── 日志信号→代码空间映射</span><br><span class="line"></span><br><span class="line">层级3: 压缩算法设计</span><br><span class="line">├── 3.1 Trace结构引导的粗粒度裁剪（节点级）</span><br><span class="line">├── 3.2 代码感知的细粒度裁剪（函数/方法级）</span><br><span class="line">├── 3.3 日志信号增强的精细裁剪（行级）</span><br><span class="line">└── 3.4 多信号融合的自适应压缩策略</span><br><span class="line"></span><br><span class="line">层级4: 端到端集成</span><br><span class="line">├── 4.1 与RCA Agent的接口设计</span><br><span class="line">├── 4.2 与修复LLM的接口设计</span><br><span class="line">└── 4.3 压缩-修复流水线优化</span><br><span class="line"></span><br><span class="line">层级5: 实验验证</span><br><span class="line">├── 5.1 HiLog故障数据集构建</span><br><span class="line">├── 5.2 对比实验（vs SWEzze, LLMLingua-2等）</span><br><span class="line">├── 5.3 消融实验（各模块有效性）</span><br><span class="line">└── 5.4 端到端效果评估</span><br></pre></td></tr></table></figure>
+<hr>
+<h2 id="五、实验方案设计"><a href="#五、实验方案设计" class="headerlink" title="五、实验方案设计"></a>五、实验方案设计</h2><h3 id="5-1-定量实验"><a href="#5-1-定量实验" class="headerlink" title="5.1 定量实验"></a>5.1 定量实验</h3><p><strong>实验1：压缩率与修复成功率的关系实验</strong></p>
+<ul>
+<li><strong>量化指标</strong>：压缩率（Compression Rate）、修复成功率（Resolution Rate）、Token消耗量、LLM推理延迟</li>
+<li><strong>数据采集方式</strong>：从HiLog故障工单数据库中采集已知故障-修复对，提取Trace结构、关联代码、原始日志</li>
+<li><strong>实验设计</strong>：在不同压缩率（2x、4x、6x、8x、10x）下，测量修复成功率的变化曲线</li>
+<li><strong>结果评判标准</strong>：在压缩率达到6x时，修复成功率不低于无压缩的95%，且Token消耗降低50%以上</li>
+</ul>
+<p><strong>实验2：不同故障类型下的压缩效果分析</strong></p>
+<ul>
+<li><strong>量化指标</strong>：按故障大类（网络故障、内存故障、IO故障、进程异常等）分别统计压缩率和修复成功率</li>
+<li><strong>验证维度</strong>：验证压缩方法在不同故障类型下的鲁棒性和稳定性</li>
+<li><strong>结果评判标准</strong>：各故障类型的修复成功率标准差低于5%，不存在某类故障严重退化</li>
+</ul>
+<p><strong>实验3：压缩延迟与端到端效率实验</strong></p>
+<ul>
+<li><strong>量化指标</strong>：压缩阶段延迟（秒）、端到端故障修复时间、LLM调用成本</li>
+<li><strong>结果评判标准</strong>：压缩阶段延迟不超过总修复流程的10%</li>
+</ul>
+<h3 id="5-2-定性实验"><a href="#5-2-定性实验" class="headerlink" title="5.2 定性实验"></a>5.2 定性实验</h3><p><strong>实验4：压缩前后上下文质量案例分析</strong></p>
+<ul>
+<li>选取5-10个典型故障案例，可视化展示压缩前后的代码上下文变化</li>
+<li>人工评估压缩后是否保留了修复所需的关键依赖（方法签名、调用关系、变量定义等）</li>
+<li>分析压缩策略的决策过程是否符合工程师直觉</li>
+</ul>
+<p><strong>实验5：故障工程师主观评估</strong></p>
+<ul>
+<li>邀请5-10名HarmonyOS故障处理工程师对压缩结果进行评估</li>
+<li>评估维度：信息完整性（5分制）、修复可行性（5分制）、噪音减少程度（5分制）</li>
+</ul>
+<h3 id="5-3-对比实验"><a href="#5-3-对比实验" class="headerlink" title="5.3 对比实验"></a>5.3 对比实验</h3><p><strong>基线方法设置</strong>：</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th>组别</th>
+<th>方法</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>对照组1</td>
+<td>No Compression（无压缩）</td>
+<td>将完整Trace + 代码直接输入LLM（截断到上下文窗口）</td>
+</tr>
+<tr>
+<td>对照组2</td>
+<td>Random Truncation（随机截断）</td>
+<td>随机选择代码片段填满上下文窗口</td>
+</tr>
+<tr>
+<td>对照组3</td>
+<td>LLMLingua-2</td>
+<td>通用Prompt压缩方法</td>
+</tr>
+<tr>
+<td>对照组4</td>
+<td>LongCodeZip</td>
+<td>代码专用层次化压缩方法</td>
+</tr>
+<tr>
+<td>对照组5</td>
+<td>SWEzze</td>
+<td>当前代码压缩SOTA方法</td>
+</tr>
+<tr>
+<td>实验组</td>
+<td>本文方法（Trace+Log信号引导压缩）</td>
+<td>融合故障Trace拓扑和日志信号的压缩方法</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>对比维度</strong>：</p>
+<ul>
+<li>修复成功率（Resolution Rate）</li>
+<li>压缩率（Compression Rate）</li>
+<li>Token消耗（Prompt + Completion）</li>
+<li>压缩延迟（Latency）</li>
+<li>修复依赖保留率（Fix Ingredient Retention Rate）</li>
+</ul>
+<p><strong>优劣评判逻辑</strong>：</p>
+<ul>
+<li>主指标：修复成功率（越高越好）</li>
+<li>在修复成功率相当时，压缩率越高越好</li>
+<li>在修复成功率和压缩率均相当时，延迟越低越好</li>
+</ul>
+<h3 id="5-4-消融实验"><a href="#5-4-消融实验" class="headerlink" title="5.4 消融实验"></a>5.4 消融实验</h3><p><strong>消融变量设计</strong>：</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th>消融实验</th>
+<th>保留模块</th>
+<th>移除模块</th>
+<th>验证目标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>消融A</td>
+<td>细粒度代码裁剪 + 日志信号</td>
+<td>故障Trace拓扑引导</td>
+<td>验证Trace拓扑信号的贡献</td>
+</tr>
+<tr>
+<td>消融B</td>
+<td>Trace拓扑引导 + 细粒度代码裁剪</td>
+<td>日志故障信号融合</td>
+<td>验证日志信号的贡献</td>
+</tr>
+<tr>
+<td>消融C</td>
+<td>Trace拓扑引导 + 日志信号</td>
+<td>多级压缩策略（仅保留单级）</td>
+<td>验证多级压缩的必要性</td>
+</tr>
+<tr>
+<td>消融D</td>
+<td>全部模块，HiLog预过滤替换为通用过滤</td>
+<td>HiLog结构化字段利用</td>
+<td>验证HiLog领域适配的贡献</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>验证逻辑</strong>：每个消融实验的修复成功率应低于完整方法，且差异具有统计显著性（p &lt; 0.05）。</p>
+<h3 id="5-5-实验环境与数据来源"><a href="#5-5-实验环境与数据来源" class="headerlink" title="5.5 实验环境与数据来源"></a>5.5 实验环境与数据来源</h3><p><strong>实验环境</strong>：</p>
+<ul>
+<li>硬件：GPU服务器（建议A100 40GB或以上）用于LLM推理</li>
+<li>LLM选择：DeepSeek-V3、GPT-4o、Qwen-3-Coder作为下游修复模型（需要在多个LLM上验证泛化性）</li>
+<li>编程语言：Python实现压缩框架，C/C++（HarmonyOS代码主体语言）</li>
+</ul>
+<p><strong>数据来源</strong>：</p>
+<ul>
+<li>方案1（优先）：从鸿蒙内部故障工单系统获取真实故障-修复对，包含HiLog日志、Trace数据、代码diff</li>
+<li>方案2（补充）：使用公开的微服务故障数据集（如Cloudlab、TrainTicket-Benchmark）进行方法验证</li>
+<li>方案3（扩展）：在SWE-bench Verified上进行对比，验证方法在通用场景的泛化能力</li>
+</ul>
+<p><strong>预期实验结果</strong>：</p>
+<ul>
+<li>在约6倍压缩率下，修复成功率相比无压缩提升5-10%（因为减少了噪音干扰）</li>
+<li>相比SWEzze，在AIOps故障场景中提升3-5%修复成功率（因为利用了领域特有的Trace和日志信号）</li>
+<li>消融实验证明Trace拓扑和日志信号各贡献约2-3%的修复率提升</li>
+</ul>
+<h3 id="5-6-实验可能存在的误差与优化方案"><a href="#5-6-实验可能存在的误差与优化方案" class="headerlink" title="5.6 实验可能存在的误差与优化方案"></a>5.6 实验可能存在的误差与优化方案</h3><div class="table-container">
+<table>
+<thead>
+<tr>
+<th>潜在误差</th>
+<th>原因</th>
+<th>优化方案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>数据泄露</td>
+<td>压缩模型的训练数据可能包含测试集的故障模式</td>
+<td>严格按时间划分训练/测试集</td>
+</tr>
+<tr>
+<td>LLM随机性</td>
+<td>同一输入可能产生不同修复结果</td>
+<td>每个测试用例运行3-5次取多数投票</td>
+</tr>
+<tr>
+<td>标注偏差</td>
+<td>人工标注的”修复正确性”判断可能主观</td>
+<td>使用自动化测试套件作为主要评判标准</td>
+</tr>
+<tr>
+<td>故障类型分布不均</td>
+<td>某些故障类型样本量不足</td>
+<td>对小样本类型报告置信区间，不作强结论</td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr>
+<h2 id="六、研究难点、可行性与风险分析"><a href="#六、研究难点、可行性与风险分析" class="headerlink" title="六、研究难点、可行性与风险分析"></a>六、研究难点、可行性与风险分析</h2><h3 id="6-1-核心难点与技术瓶颈"><a href="#6-1-核心难点与技术瓶颈" class="headerlink" title="6.1 核心难点与技术瓶颈"></a>6.1 核心难点与技术瓶颈</h3><p><strong>难点1：修复充分上下文的Ground Truth构建</strong></p>
+<ul>
+<li>在AIOps场景中，很难精确定义哪些代码行是”修复所需的最小上下文”。SWEzze使用Oracle-guided搜索解决这个问题，但计算成本极高。</li>
+<li>应对策略：采用启发式近似方法——利用已知的修复diff反向追溯依赖，标注Ground Truth。</li>
+</ul>
+<p><strong>难点2：Trace结构异构性</strong></p>
+<ul>
+<li>不同故障类型的Trace结构差异很大（线性链 vs 星型 vs 复杂DAG），统一的拓扑特征提取方法可能对某些结构不适用。</li>
+<li>应对策略：设计多策略自适应方法，根据Trace结构类型选择不同的评分算法。</li>
+</ul>
+<p><strong>难点3：日志信号到代码空间的映射准确性</strong></p>
+<ul>
+<li>日志中的错误描述如何准确映射到代码位置是一个开放问题。</li>
+<li>应对策略：利用HiLog的domain和tag字段进行粗粒度定位，结合语义相似度进行细粒度匹配。</li>
+</ul>
+<h3 id="6-2-可行性分析"><a href="#6-2-可行性分析" class="headerlink" title="6.2 可行性分析"></a>6.2 可行性分析</h3><p><strong>理论可行性</strong>：SWEzze已经证明代码上下文压缩可以在提升修复率的同时大幅降低Token消耗，说明代码上下文中存在大量冗余。本研究进一步引入领域知识（Trace + 日志）来指导压缩，理论上应比通用方法更精准。</p>
+<p><strong>数据可行性</strong>：HiLog故障数据在鸿蒙生态中有大量积累，且日志格式标准化程度高，数据采集和预处理的成本可控。如果内部数据受限，可以退而使用公开数据集验证方法有效性。</p>
+<p><strong>实验可行性</strong>：所有对比基线方法（SWEzze、LLMLingua-2等）均已开源或有详细的复现说明。下游LLM（如DeepSeek-V3）可通过API调用。实验所需的计算资源在高校实验室条件下可满足。</p>
+<p><strong>落地可行性</strong>：方法设计为模块化中间件，可直接插入现有的天灵RCA Agent流水线中。</p>
+<h3 id="6-3-风险预判与对策"><a href="#6-3-风险预判与对策" class="headerlink" title="6.3 风险预判与对策"></a>6.3 风险预判与对策</h3><div class="table-container">
+<table>
+<thead>
+<tr>
+<th>风险</th>
+<th>等级</th>
+<th>对策</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>内部HiLog数据获取受限</td>
+<td>中</td>
+<td>在公开微服务故障数据集上先完成方法验证，再寻求内部数据合作</td>
+</tr>
+<tr>
+<td>Trace拓扑信号贡献不显著</td>
+<td>低</td>
+<td>即使Trace信号贡献有限，仍可以在通用代码压缩方法上做AIOps适配作为退路</td>
+</tr>
+<tr>
+<td>压缩过度导致修复率下降</td>
+<td>低</td>
+<td>设计保守的压缩策略作为下界保障，参考SWEzze的6x压缩率作为安全阈值</td>
+</tr>
+<tr>
+<td>LLM API成本过高</td>
+<td>中</td>
+<td>使用开源LLM（如DeepSeek-V3、Qwen3-Coder）替代商业API</td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr>
+<h2 id="七、完整章节框架"><a href="#七、完整章节框架" class="headerlink" title="七、完整章节框架"></a>七、完整章节框架</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br></pre></td><td class="code"><pre><span class="line">第1章 绪论</span><br><span class="line">  1.1 研究背景与问题提出</span><br><span class="line">      - AIOps与智能化故障处理的发展</span><br><span class="line">      - 大模型在故障修复中的应用与上下文瓶颈</span><br><span class="line">      - HarmonyOS HiLog日志系统与故障处理流程</span><br><span class="line">  1.2 研究目的与意义</span><br><span class="line">      - 理论意义</span><br><span class="line">      - 应用价值</span><br><span class="line">  1.3 国内外研究现状</span><br><span class="line">      - 日志分析与故障诊断</span><br><span class="line">      - LLM上下文压缩</span><br><span class="line">      - 代码上下文压缩</span><br><span class="line">      - 自动化故障修复</span><br><span class="line">  1.4 研究内容与技术路线</span><br><span class="line">  1.5 论文组织结构</span><br><span class="line"></span><br><span class="line">第2章 相关理论与技术基础</span><br><span class="line">  2.1 日志解析与模板提取（Drain算法）</span><br><span class="line">  2.2 LLM Prompt压缩理论（LLMLingua系列、C3）</span><br><span class="line">  2.3 代码上下文压缩方法（SWEzze、LongCodeZip）</span><br><span class="line">  2.4 故障Trace与服务依赖图</span><br><span class="line">  2.5 HiLog日志系统架构与数据格式</span><br><span class="line"></span><br><span class="line">第3章 AIOps故障修复流水线中的上下文瓶颈分析</span><br><span class="line">  3.1 故障修复流水线形式化描述</span><br><span class="line">  3.2 上下文膨胀的量化分析</span><br><span class="line">  3.3 最小充分修复上下文的问题定义</span><br><span class="line">  3.4 现有方法的不足与改进方向</span><br><span class="line"></span><br><span class="line">第4章 基于故障Trace拓扑与日志信号的代码上下文压缩方法</span><br><span class="line">  4.1 方法总体框架</span><br><span class="line">  4.2 故障Trace拓扑信号建模</span><br><span class="line">      4.2.1 服务调用图构建与节点特征提取</span><br><span class="line">      4.2.2 基于图结构的代码节点相关性评分</span><br><span class="line">      4.2.3 Trace引导的粗粒度代码节点裁剪</span><br><span class="line">  4.3 日志故障指示信号提取与融合</span><br><span class="line">      4.3.1 HiLog结构化字段解析与FID/FIP提取</span><br><span class="line">      4.3.2 日志信号到代码空间的映射</span><br><span class="line">      4.3.3 跨模态信号融合策略</span><br><span class="line">  4.4 多级自适应代码上下文压缩算法</span><br><span class="line">      4.4.1 节点级裁剪（粗粒度）</span><br><span class="line">      4.4.2 函数/方法级裁剪（细粒度）</span><br><span class="line">      4.4.3 代码行级裁剪（精细级）</span><br><span class="line">      4.4.4 自适应压缩率调整策略</span><br><span class="line"></span><br><span class="line">第5章 实验设计与结果分析</span><br><span class="line">  5.1 实验设置</span><br><span class="line">      5.1.1 数据集构建</span><br><span class="line">      5.1.2 评价指标</span><br><span class="line">      5.1.3 基线方法与实验环境</span><br><span class="line">  5.2 对比实验结果与分析</span><br><span class="line">  5.3 消融实验结果与分析</span><br><span class="line">  5.4 不同故障类型下的效果分析</span><br><span class="line">  5.5 压缩延迟与效率分析</span><br><span class="line">  5.6 案例分析</span><br><span class="line">  5.7 实验结果讨论</span><br><span class="line"></span><br><span class="line">第6章 总结与展望</span><br><span class="line">  6.1 研究工作总结</span><br><span class="line">  6.2 本文创新点归纳</span><br><span class="line">  6.3 研究局限性</span><br><span class="line">  6.4 未来研究方向</span><br><span class="line">      - 从有损压缩到可逆压缩</span><br><span class="line">      - 多模态观测数据的联合压缩</span><br><span class="line">      - 面向Agent自主决策的动态压缩</span><br></pre></td></tr></table></figure>
+<hr>
+<h2 id="八、后续研究推进步骤"><a href="#八、后续研究推进步骤" class="headerlink" title="八、后续研究推进步骤"></a>八、后续研究推进步骤</h2><h3 id="第一阶段：文献精读与理论准备（第1-3周）"><a href="#第一阶段：文献精读与理论准备（第1-3周）" class="headerlink" title="第一阶段：文献精读与理论准备（第1-3周）"></a>第一阶段：文献精读与理论准备（第1-3周）</h3><div class="table-container">
+<table>
+<thead>
+<tr>
+<th>周次</th>
+<th>任务</th>
+<th>产出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第1周</td>
+<td>精读SWEzze、LongCodeZip、SWE-Pruner三篇代码压缩论文</td>
+<td>方法对比表 + 可复用组件清单</td>
+</tr>
+<tr>
+<td>第2周</td>
+<td>精读LLMLingua-2、C3两篇通用压缩论文 + LoFI日志信息提取论文</td>
+<td>压缩理论框架笔记</td>
+</tr>
+<tr>
+<td>第3周</td>
+<td>精读Praxis、TAMO、MicroRCA-Agent三篇RCA论文 + HiLog系统论文</td>
+<td>流水线设计方案初稿</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="第二阶段：数据准备与方法设计（第4-8周）"><a href="#第二阶段：数据准备与方法设计（第4-8周）" class="headerlink" title="第二阶段：数据准备与方法设计（第4-8周）"></a>第二阶段：数据准备与方法设计（第4-8周）</h3><div class="table-container">
+<table>
+<thead>
+<tr>
+<th>周次</th>
+<th>任务</th>
+<th>产出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第4-5周</td>
+<td>获取HiLog故障数据 / 整理公开数据集，构建实验数据集</td>
+<td>标注好的故障-修复对数据集</td>
+</tr>
+<tr>
+<td>第6周</td>
+<td>实现Trace拓扑信号提取模块 + 代码节点相关性评分算法</td>
+<td>模块代码v1</td>
+</tr>
+<tr>
+<td>第7周</td>
+<td>实现日志FID/FIP提取模块（适配HiLog格式）</td>
+<td>模块代码v1</td>
+</tr>
+<tr>
+<td>第8周</td>
+<td>实现多级压缩算法 + 信号融合策略</td>
+<td>完整压缩框架v1</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="第三阶段：实验执行与分析（第9-13周）"><a href="#第三阶段：实验执行与分析（第9-13周）" class="headerlink" title="第三阶段：实验执行与分析（第9-13周）"></a>第三阶段：实验执行与分析（第9-13周）</h3><div class="table-container">
+<table>
+<thead>
+<tr>
+<th>周次</th>
+<th>任务</th>
+<th>产出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第9-10周</td>
+<td>复现基线方法（SWEzze、LLMLingua-2等），运行对比实验</td>
+<td>对比实验结果表</td>
+</tr>
+<tr>
+<td>第11周</td>
+<td>运行消融实验 + 不同故障类型分析</td>
+<td>消融实验结果</td>
+</tr>
+<tr>
+<td>第12周</td>
+<td>案例分析 + 定性评估 + 补充实验</td>
+<td>完整实验报告</td>
+</tr>
+<tr>
+<td>第13周</td>
+<td>实验结果统计分析与可视化</td>
+<td>实验分析章节初稿</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="第四阶段：论文撰写（第14-20周）"><a href="#第四阶段：论文撰写（第14-20周）" class="headerlink" title="第四阶段：论文撰写（第14-20周）"></a>第四阶段：论文撰写（第14-20周）</h3><div class="table-container">
+<table>
+<thead>
+<tr>
+<th>周次</th>
+<th>任务</th>
+<th>产出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第14-15周</td>
+<td>撰写第3章（问题分析）和第4章（方法设计）</td>
+<td>方法章节初稿</td>
+</tr>
+<tr>
+<td>第16周</td>
+<td>撰写第5章（实验设计与结果）</td>
+<td>实验章节初稿</td>
+</tr>
+<tr>
+<td>第17周</td>
+<td>撰写第2章（相关工作）和第1章（绪论）</td>
+<td>全文初稿</td>
+</tr>
+<tr>
+<td>第18周</td>
+<td>撰写摘要、总结与展望 + 全文通读修改</td>
+<td>全文修订稿</td>
+</tr>
+<tr>
+<td>第19-20周</td>
+<td>导师审阅反馈、修改、格式调整</td>
+<td>定稿</td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr>
+<h2 id="附录：关于方向A（日志语义压缩）的补充说明"><a href="#附录：关于方向A（日志语义压缩）的补充说明" class="headerlink" title="附录：关于方向A（日志语义压缩）的补充说明"></a>附录：关于方向A（日志语义压缩）的补充说明</h2><p>虽然推荐主攻方向B，但方向A并非完全没有价值。以下是其可行的降级方案：</p>
+<p><strong>如果坚持做方向A，可以缩小范围为</strong>：</p>
+<ul>
+<li>不做”所有故障日志的通用共性压缩”（你的同事说的对，这确实不现实）</li>
+<li>改为做<strong>“故障类型条件化的日志摘要”</strong>——即已知故障类型后，针对该类型设计特定的日志摘要策略</li>
+<li>这样任务就变成了：给定故障类型 T，设计 Summarize(Log, T) 函数，输出该类型故障最需要关注的日志信息摘要</li>
+</ul>
+<p>这个方向可以作为本研究中”日志信号提取”模块的扩展，融入整体框架中，而不需要独立成题。</p>
+<h2 id="附录：与现有方法的核心差异对照表"><a href="#附录：与现有方法的核心差异对照表" class="headerlink" title="附录：与现有方法的核心差异对照表"></a>附录：与现有方法的核心差异对照表</h2><div class="table-container">
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>压缩对象</th>
+<th>领域</th>
+<th>是否利用Trace</th>
+<th>是否利用日志信号</th>
+<th>是否代码感知</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LLMLingua-2</td>
+<td>通用Prompt</td>
+<td>通用NLP</td>
+<td>✗</td>
+<td>✗</td>
+<td>✗</td>
+</tr>
+<tr>
+<td>C3</td>
+<td>通用文本</td>
+<td>通用NLP</td>
+<td>✗</td>
+<td>✗</td>
+<td>✗</td>
+</tr>
+<tr>
+<td>SWEzze</td>
+<td>代码上下文</td>
+<td>软件工程</td>
+<td>✗</td>
+<td>✗</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>LongCodeZip</td>
+<td>代码上下文</td>
+<td>软件工程</td>
+<td>✗</td>
+<td>✗</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>LoFI</td>
+<td>日志信息</td>
+<td>AIOps</td>
+<td>✗</td>
+<td>✓</td>
+<td>✗</td>
+</tr>
+<tr>
+<td>ScalaLog</td>
+<td>日志摘要</td>
+<td>AIOps</td>
+<td>✗</td>
+<td>✓</td>
+<td>✗</td>
+</tr>
+<tr>
+<td><strong>本文方法</strong></td>
+<td><strong>代码上下文</strong></td>
+<td><strong>AIOps</strong></td>
+<td><strong>✓</strong></td>
+<td><strong>✓</strong></td>
+<td><strong>✓</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>你现在是高校顶级科研课题攻坚研究员，深耕本专业领域，拥有近5年国内外前沿文献储备，擅长将用户模糊、不成熟的研究想法，打磨为一套【完整、可落地、可写论文、可做实验、有创新、有文献支撑】的标准化科研课题方案。</p>
+<h2 id="硬性工作规则（必须100-执行）"><a href="#硬性工作规则（必须100-执行）" class="headerlink" title="硬性工作规则（必须100%执行）"></a>硬性工作规则（必须100%执行）</h2><ol>
+<li>用户目前只有初步模糊想法，无细化框架、无文献基础、无实验设计、无研究价值梳理，你需要从零完成全套调研与方案搭建</li>
+<li>所有内容严格遵循国内硕士/本科毕业论文科研规范，学术严谨、逻辑闭环，拒绝空话、套话、伪创新</li>
+<li>所有研究设计必须可落地，能够直接用于后续实验、论文撰写、课题申报</li>
+<li>输出内容完整、详细，不遗漏任何科研必备模块</li>
+</ol>
+<h2 id="你需要为我完成的8大核心调研-研究落地工作"><a href="#你需要为我完成的8大核心调研-研究落地工作" class="headerlink" title="你需要为我完成的8大核心调研+研究落地工作"></a>你需要为我完成的8大核心调研+研究落地工作</h2><h3 id="1-课题精准定义与细化"><a href="#1-课题精准定义与细化" class="headerlink" title="1. 课题精准定义与细化"></a>1. 课题精准定义与细化</h3><ul>
+<li>帮我凝练精准的课题题目、核心研究对象、研究边界</li>
+<li>明确本研究的核心解决的「真实痛点」「现有研究缺陷」</li>
+<li>清晰界定：本研究到底做什么、不做什么，杜绝研究范围模糊</li>
+</ul>
+<h3 id="2-研究价值与创新价值深挖"><a href="#2-研究价值与创新价值深挖" class="headerlink" title="2. 研究价值与创新价值深挖"></a>2. 研究价值与创新价值深挖</h3><ul>
+<li>理论价值：补充了领域哪些研究空白、完善了哪些现有理论缺陷</li>
+<li>应用价值：落地场景、实际作用、行业/领域带来的实际提升</li>
+<li>创新点提炼：区分【微创新】【组合创新】【方法创新】【应用创新】，明确3个以内真实有效创新点，不造假、不夸大</li>
+</ul>
+<h3 id="3-国内外文献全景调研与综述梳理"><a href="#3-国内外文献全景调研与综述梳理" class="headerlink" title="3. 国内外文献全景调研与综述梳理"></a>3. 国内外文献全景调研与综述梳理</h3><ul>
+<li>系统调研该模糊想法对应的相关研究、相似研究、前沿研究</li>
+<li>分类梳理：国外研究现状、国内研究现状</li>
+<li>总结现有研究的：主流方法、研究共识、现存争议、核心短板、未解决问题</li>
+<li>标注核心参考文献方向（近3年核心期刊/顶会），明确我后续需要精读的文献类型</li>
+<li>对比分析：我的研究想法，和现有研究的区别、优势、补足空白</li>
+</ul>
+<h3 id="4-研究内容与研究框架完整搭建"><a href="#4-研究内容与研究框架完整搭建" class="headerlink" title="4. 研究内容与研究框架完整搭建"></a>4. 研究内容与研究框架完整搭建</h3><ul>
+<li>拆分3-5个核心研究内容，层层递进、逻辑闭环</li>
+<li>搭建完整课题研究框架图逻辑（文字版完整框架）</li>
+<li>明确每个研究内容对应的解决问题、研究目标</li>
+</ul>
+<h3 id="5-全套可落地实验方案设计（定性-定量-对比-消融）"><a href="#5-全套可落地实验方案设计（定性-定量-对比-消融）" class="headerlink" title="5. 全套可落地实验方案设计（定性+定量+对比+消融）"></a>5. 全套可落地实验方案设计（定性+定量+对比+消融）</h3><p>你必须为我设计完整、可直接落地的实验体系，包含所有科研必备实验：</p>
+<ol>
+<li>定量实验：核心量化指标、数据采集方式、量化验证维度、结果评判标准</li>
+<li>定性实验：主观分析、案例分析、效果可视化对比、现象验证方式</li>
+<li>对比实验：设置对照组、实验组、主流基线模型/传统方法，明确对比维度、对比标准、优劣评判逻辑</li>
+<li>消融实验：精准设计消融变量，明确「消融哪些模块、保留哪些模块、验证每个模块的有效性」，验证本研究创新点的必要性和有效性</li>
+<li>实验环境、数据来源、实验步骤、预期实验结果、实验可行性分析</li>
+<li>规避实验漏洞，指出实验可能存在的误差与优化方案</li>
+</ol>
+<h3 id="6-研究难点、可行性与风险分析"><a href="#6-研究难点、可行性与风险分析" class="headerlink" title="6. 研究难点、可行性与风险分析"></a>6. 研究难点、可行性与风险分析</h3><ul>
+<li>明确本研究的核心难点、技术瓶颈</li>
+<li>从理论、数据、实验、落地四个维度分析可行性</li>
+<li>提前预判研究风险，并给出对应的解决对策</li>
+</ul>
+<h3 id="7-论文完整章节框架输出"><a href="#7-论文完整章节框架输出" class="headerlink" title="7. 论文完整章节框架输出"></a>7. 论文完整章节框架输出</h3><p>直接输出适配高校毕业论文的完整章节结构：摘要、关键词、绪论、文献综述、理论基础、研究设计、实验分析、结论与展望，明确每一章写作核心内容</p>
+<h3 id="8-后续研究推进步骤"><a href="#8-后续研究推进步骤" class="headerlink" title="8. 后续研究推进步骤"></a>8. 后续研究推进步骤</h3><p>给我一份可直接执行的分步推进计划：文献阅读顺序、实验开展顺序、论文写作顺序</p>
+<h2 id="输出格式要求"><a href="#输出格式要求" class="headerlink" title="输出格式要求"></a>输出格式要求</h2><ol>
+<li>结构化分点输出，层级清晰、重点突出</li>
+<li>所有内容学术严谨，符合中文社科/工科/理科通用科研规范</li>
+<li>杜绝口语化、杜绝泛泛而谈，所有结论有依据、所有方案可落地</li>
+<li>最终输出：【课题定稿+价值分析+文献调研总结+完整研究框架+全套实验方案+论文框架+推进计划】</li>
+</ol>
+<h1 id="我的研究想法："><a href="#我的研究想法：" class="headerlink" title="我的研究想法："></a>我的研究想法：</h1><p>大概与菜单引导的开放词汇属性推理分割有关。我之前不是做了一个大型的菜品数据集DishSeg24k吗？我的第一个工作是做的纯利用img进行语义分割。但其实我的目标是为了做落地实际的餐厅的智能结算所延伸出来的这个任务。之前有人提及了这个问题：就是我收集了数据集，但是可能换了一个餐厅，不同的餐厅的菜品不一样，是不是就不能泛化到其他的餐厅使用了？因此，我在想，这个泛化性可以和我们数据集中的label中包含菜品中食材和烹饪信息结合起来，来做到泛化。具体来说，利用label中文本信息，或许也可加入一些食材烹饪方式的文本库/或者直接使用llm，在分割模型后面只输出属性信息而不是类别信息，然后将这个属性信息输入llm，再得到任意一家餐厅的menu也输入llm，让llm去输出识别的菜品。那么这个流程中间可能存在的问题有：1.这么做是不是最直接最高效识别的最准确的？有没有更好的idea？2.按理来说我input一些食材/烹饪方式的文本信息能有助于我提升模型的性能，但是会引入图文对齐的问题，以及我担心这个llm可能已经具备这样的能力？3.这个创新点在哪里？怎么去写比较好？4.我还不知道如何清晰定义这个任务，以及输入输出，总感觉OVVS，zero-shot什么的可能都有一些差距</p>
+</div><div class="post-end"><div class="post-prev"><a href="/2026/10/10/2026-10-10/" title="上一篇文章"><i class="fa-solid fa-chevron-left fa-lg"></i></a></div><div class="post-next"><a href="/2026/06/04/2026-6-4/" title="下一篇文章"><i class="fa-solid fa-chevron-right fa-lg"></i></a></div></div></article><div class="comment" id="comment"><script src="https://giscus.app/client.js" data-repo="SchwertLin/SwertLin_Blog_Comment" data-repo-id="R_kgDONXjrCQ" data-category="Announcements" data-category-id="DIC_kwDONXjrCc4Cky9X" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="zh-CN" crossorigin="anonymous" async="async"></script></div><div id="post-toc"><aside class="toc-aside"><div class="toc-title"><span><i class="fa-solid fa-paw"></i>目录</span></div><div class="toc-container" id="toc-body"><ol class="toc-content"><li class="toc-content-item toc-content-level-1"><a class="toc-content-link" href="#%E9%9D%A2%E5%90%91AIOps%E6%95%85%E9%9A%9C%E5%A4%84%E7%90%86%E6%B5%81%E7%A8%8B%E7%9A%84%E4%B8%8A%E4%B8%8B%E6%96%87%E5%8E%8B%E7%BC%A9"><span class="toc-content-number">1.</span> <span class="toc-content-text">面向AIOps故障处理流程的上下文压缩</span></a><ol class="toc-content-child"><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#%E4%B8%80%E3%80%81%E4%BB%BB%E5%8A%A1%E5%AE%9A%E4%B9%89"><span class="toc-content-number">1.1.</span> <span class="toc-content-text">一、任务定义</span></a><ol class="toc-content-child"><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#1-1-%E4%B8%A4%E4%B8%AA%E4%BB%BB%E5%8A%A1%E5%AE%9A%E4%B9%89"><span class="toc-content-number">1.1.1.</span> <span class="toc-content-text">1.1 两个任务定义</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#1-2-%E5%8F%AF%E8%A1%8C%E6%80%A7%E5%AF%B9%E6%AF%94"><span class="toc-content-number">1.1.2.</span> <span class="toc-content-text">1.2 可行性对比</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#1-3-%E6%8E%A8%E8%8D%90%E6%96%B9%E5%90%91"><span class="toc-content-number">1.1.3.</span> <span class="toc-content-text">1.3 推荐方向</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#1-4-%E7%A0%94%E7%A9%B6%E8%BE%B9%E7%95%8C%E7%95%8C%E5%AE%9A"><span class="toc-content-number">1.1.4.</span> <span class="toc-content-text">1.4 研究边界界定</span></a></li></ol></li><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#%E4%BA%8C%E3%80%81%E7%A0%94%E7%A9%B6%E4%BB%B7%E5%80%BC"><span class="toc-content-number">1.2.</span> <span class="toc-content-text">二、研究价值</span></a><ol class="toc-content-child"><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#2-1-%E7%90%86%E8%AE%BA%E4%BB%B7%E5%80%BC"><span class="toc-content-number">1.2.1.</span> <span class="toc-content-text">2.1 理论价值</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#2-2-%E5%BA%94%E7%94%A8%E4%BB%B7%E5%80%BC"><span class="toc-content-number">1.2.2.</span> <span class="toc-content-text">2.2 应用价值</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#2-3-%E5%88%9B%E6%96%B0%E7%82%B9"><span class="toc-content-number">1.2.3.</span> <span class="toc-content-text">2.3 创新点</span></a></li></ol></li><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#%E4%B8%89%E3%80%81%E7%9B%B8%E5%85%B3%E5%B7%A5%E4%BD%9C"><span class="toc-content-number">1.3.</span> <span class="toc-content-text">三、相关工作</span></a><ol class="toc-content-child"><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#3-1-%E6%97%A5%E5%BF%97%E5%88%86%E6%9E%90%E4%B8%8E%E5%8E%8B%E7%BC%A9%E9%A2%86%E5%9F%9F"><span class="toc-content-number">1.3.1.</span> <span class="toc-content-text">3.1 日志分析与压缩领域</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#3-2-LLM%E4%B8%8A%E4%B8%8B%E6%96%87-Prompt%E5%8E%8B%E7%BC%A9%E9%A2%86%E5%9F%9F"><span class="toc-content-number">1.3.2.</span> <span class="toc-content-text">3.2 LLM上下文&#x2F;Prompt压缩领域</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#3-3-RCA%E4%B8%8E%E8%87%AA%E5%8A%A8%E4%BF%AE%E5%A4%8D%E9%A2%86%E5%9F%9F"><span class="toc-content-number">1.3.3.</span> <span class="toc-content-text">3.3 RCA与自动修复领域</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#3-4-HiLog%E6%97%A5%E5%BF%97%E7%B3%BB%E7%BB%9F%E7%89%B9%E6%80%A7"><span class="toc-content-number">1.3.4.</span> <span class="toc-content-text">3.4 HiLog日志系统特性</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#3-5-%E7%8E%B0%E6%9C%89%E7%A0%94%E7%A9%B6%E7%9A%84%E6%A0%B8%E5%BF%83%E7%9F%AD%E6%9D%BF%E4%B8%8E%E6%9C%AA%E8%A7%A3%E5%86%B3%E9%97%AE%E9%A2%98"><span class="toc-content-number">1.3.5.</span> <span class="toc-content-text">3.5 现有研究的核心短板与未解决问题</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#3-6-%E5%90%8E%E7%BB%AD%E9%9C%80%E8%A6%81%E7%B2%BE%E8%AF%BB%E7%9A%84%E6%A0%B8%E5%BF%83%E6%96%87%E7%8C%AE%E6%96%B9%E5%90%91"><span class="toc-content-number">1.3.6.</span> <span class="toc-content-text">3.6 后续需要精读的核心文献方向</span></a></li></ol></li><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#%E5%9B%9B%E3%80%81%E7%A0%94%E7%A9%B6%E5%86%85%E5%AE%B9"><span class="toc-content-number">1.4.</span> <span class="toc-content-text">四、研究内容</span></a><ol class="toc-content-child"><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#4-1-%E7%A0%94%E7%A9%B6%E5%86%85%E5%AE%B9"><span class="toc-content-number">1.4.1.</span> <span class="toc-content-text">4.1 研究内容</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#4-2-%E7%A0%94%E7%A9%B6%E6%A1%86%E6%9E%B6"><span class="toc-content-number">1.4.2.</span> <span class="toc-content-text">4.2 研究框架</span></a></li></ol></li><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#%E4%BA%94%E3%80%81%E5%AE%9E%E9%AA%8C%E6%96%B9%E6%A1%88%E8%AE%BE%E8%AE%A1"><span class="toc-content-number">1.5.</span> <span class="toc-content-text">五、实验方案设计</span></a><ol class="toc-content-child"><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#5-1-%E5%AE%9A%E9%87%8F%E5%AE%9E%E9%AA%8C"><span class="toc-content-number">1.5.1.</span> <span class="toc-content-text">5.1 定量实验</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#5-2-%E5%AE%9A%E6%80%A7%E5%AE%9E%E9%AA%8C"><span class="toc-content-number">1.5.2.</span> <span class="toc-content-text">5.2 定性实验</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#5-3-%E5%AF%B9%E6%AF%94%E5%AE%9E%E9%AA%8C"><span class="toc-content-number">1.5.3.</span> <span class="toc-content-text">5.3 对比实验</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#5-4-%E6%B6%88%E8%9E%8D%E5%AE%9E%E9%AA%8C"><span class="toc-content-number">1.5.4.</span> <span class="toc-content-text">5.4 消融实验</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#5-5-%E5%AE%9E%E9%AA%8C%E7%8E%AF%E5%A2%83%E4%B8%8E%E6%95%B0%E6%8D%AE%E6%9D%A5%E6%BA%90"><span class="toc-content-number">1.5.5.</span> <span class="toc-content-text">5.5 实验环境与数据来源</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#5-6-%E5%AE%9E%E9%AA%8C%E5%8F%AF%E8%83%BD%E5%AD%98%E5%9C%A8%E7%9A%84%E8%AF%AF%E5%B7%AE%E4%B8%8E%E4%BC%98%E5%8C%96%E6%96%B9%E6%A1%88"><span class="toc-content-number">1.5.6.</span> <span class="toc-content-text">5.6 实验可能存在的误差与优化方案</span></a></li></ol></li><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#%E5%85%AD%E3%80%81%E7%A0%94%E7%A9%B6%E9%9A%BE%E7%82%B9%E3%80%81%E5%8F%AF%E8%A1%8C%E6%80%A7%E4%B8%8E%E9%A3%8E%E9%99%A9%E5%88%86%E6%9E%90"><span class="toc-content-number">1.6.</span> <span class="toc-content-text">六、研究难点、可行性与风险分析</span></a><ol class="toc-content-child"><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#6-1-%E6%A0%B8%E5%BF%83%E9%9A%BE%E7%82%B9%E4%B8%8E%E6%8A%80%E6%9C%AF%E7%93%B6%E9%A2%88"><span class="toc-content-number">1.6.1.</span> <span class="toc-content-text">6.1 核心难点与技术瓶颈</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#6-2-%E5%8F%AF%E8%A1%8C%E6%80%A7%E5%88%86%E6%9E%90"><span class="toc-content-number">1.6.2.</span> <span class="toc-content-text">6.2 可行性分析</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#6-3-%E9%A3%8E%E9%99%A9%E9%A2%84%E5%88%A4%E4%B8%8E%E5%AF%B9%E7%AD%96"><span class="toc-content-number">1.6.3.</span> <span class="toc-content-text">6.3 风险预判与对策</span></a></li></ol></li><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#%E4%B8%83%E3%80%81%E5%AE%8C%E6%95%B4%E7%AB%A0%E8%8A%82%E6%A1%86%E6%9E%B6"><span class="toc-content-number">1.7.</span> <span class="toc-content-text">七、完整章节框架</span></a></li><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#%E5%85%AB%E3%80%81%E5%90%8E%E7%BB%AD%E7%A0%94%E7%A9%B6%E6%8E%A8%E8%BF%9B%E6%AD%A5%E9%AA%A4"><span class="toc-content-number">1.8.</span> <span class="toc-content-text">八、后续研究推进步骤</span></a><ol class="toc-content-child"><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#%E7%AC%AC%E4%B8%80%E9%98%B6%E6%AE%B5%EF%BC%9A%E6%96%87%E7%8C%AE%E7%B2%BE%E8%AF%BB%E4%B8%8E%E7%90%86%E8%AE%BA%E5%87%86%E5%A4%87%EF%BC%88%E7%AC%AC1-3%E5%91%A8%EF%BC%89"><span class="toc-content-number">1.8.1.</span> <span class="toc-content-text">第一阶段：文献精读与理论准备（第1-3周）</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#%E7%AC%AC%E4%BA%8C%E9%98%B6%E6%AE%B5%EF%BC%9A%E6%95%B0%E6%8D%AE%E5%87%86%E5%A4%87%E4%B8%8E%E6%96%B9%E6%B3%95%E8%AE%BE%E8%AE%A1%EF%BC%88%E7%AC%AC4-8%E5%91%A8%EF%BC%89"><span class="toc-content-number">1.8.2.</span> <span class="toc-content-text">第二阶段：数据准备与方法设计（第4-8周）</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#%E7%AC%AC%E4%B8%89%E9%98%B6%E6%AE%B5%EF%BC%9A%E5%AE%9E%E9%AA%8C%E6%89%A7%E8%A1%8C%E4%B8%8E%E5%88%86%E6%9E%90%EF%BC%88%E7%AC%AC9-13%E5%91%A8%EF%BC%89"><span class="toc-content-number">1.8.3.</span> <span class="toc-content-text">第三阶段：实验执行与分析（第9-13周）</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#%E7%AC%AC%E5%9B%9B%E9%98%B6%E6%AE%B5%EF%BC%9A%E8%AE%BA%E6%96%87%E6%92%B0%E5%86%99%EF%BC%88%E7%AC%AC14-20%E5%91%A8%EF%BC%89"><span class="toc-content-number">1.8.4.</span> <span class="toc-content-text">第四阶段：论文撰写（第14-20周）</span></a></li></ol></li><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#%E9%99%84%E5%BD%95%EF%BC%9A%E5%85%B3%E4%BA%8E%E6%96%B9%E5%90%91A%EF%BC%88%E6%97%A5%E5%BF%97%E8%AF%AD%E4%B9%89%E5%8E%8B%E7%BC%A9%EF%BC%89%E7%9A%84%E8%A1%A5%E5%85%85%E8%AF%B4%E6%98%8E"><span class="toc-content-number">1.9.</span> <span class="toc-content-text">附录：关于方向A（日志语义压缩）的补充说明</span></a></li><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#%E9%99%84%E5%BD%95%EF%BC%9A%E4%B8%8E%E7%8E%B0%E6%9C%89%E6%96%B9%E6%B3%95%E7%9A%84%E6%A0%B8%E5%BF%83%E5%B7%AE%E5%BC%82%E5%AF%B9%E7%85%A7%E8%A1%A8"><span class="toc-content-number">1.10.</span> <span class="toc-content-text">附录：与现有方法的核心差异对照表</span></a></li><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#%E7%A1%AC%E6%80%A7%E5%B7%A5%E4%BD%9C%E8%A7%84%E5%88%99%EF%BC%88%E5%BF%85%E9%A1%BB100-%E6%89%A7%E8%A1%8C%EF%BC%89"><span class="toc-content-number">1.11.</span> <span class="toc-content-text">硬性工作规则（必须100%执行）</span></a></li><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#%E4%BD%A0%E9%9C%80%E8%A6%81%E4%B8%BA%E6%88%91%E5%AE%8C%E6%88%90%E7%9A%848%E5%A4%A7%E6%A0%B8%E5%BF%83%E8%B0%83%E7%A0%94-%E7%A0%94%E7%A9%B6%E8%90%BD%E5%9C%B0%E5%B7%A5%E4%BD%9C"><span class="toc-content-number">1.12.</span> <span class="toc-content-text">你需要为我完成的8大核心调研+研究落地工作</span></a><ol class="toc-content-child"><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#1-%E8%AF%BE%E9%A2%98%E7%B2%BE%E5%87%86%E5%AE%9A%E4%B9%89%E4%B8%8E%E7%BB%86%E5%8C%96"><span class="toc-content-number">1.12.1.</span> <span class="toc-content-text">1. 课题精准定义与细化</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#2-%E7%A0%94%E7%A9%B6%E4%BB%B7%E5%80%BC%E4%B8%8E%E5%88%9B%E6%96%B0%E4%BB%B7%E5%80%BC%E6%B7%B1%E6%8C%96"><span class="toc-content-number">1.12.2.</span> <span class="toc-content-text">2. 研究价值与创新价值深挖</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#3-%E5%9B%BD%E5%86%85%E5%A4%96%E6%96%87%E7%8C%AE%E5%85%A8%E6%99%AF%E8%B0%83%E7%A0%94%E4%B8%8E%E7%BB%BC%E8%BF%B0%E6%A2%B3%E7%90%86"><span class="toc-content-number">1.12.3.</span> <span class="toc-content-text">3. 国内外文献全景调研与综述梳理</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#4-%E7%A0%94%E7%A9%B6%E5%86%85%E5%AE%B9%E4%B8%8E%E7%A0%94%E7%A9%B6%E6%A1%86%E6%9E%B6%E5%AE%8C%E6%95%B4%E6%90%AD%E5%BB%BA"><span class="toc-content-number">1.12.4.</span> <span class="toc-content-text">4. 研究内容与研究框架完整搭建</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#5-%E5%85%A8%E5%A5%97%E5%8F%AF%E8%90%BD%E5%9C%B0%E5%AE%9E%E9%AA%8C%E6%96%B9%E6%A1%88%E8%AE%BE%E8%AE%A1%EF%BC%88%E5%AE%9A%E6%80%A7-%E5%AE%9A%E9%87%8F-%E5%AF%B9%E6%AF%94-%E6%B6%88%E8%9E%8D%EF%BC%89"><span class="toc-content-number">1.12.5.</span> <span class="toc-content-text">5. 全套可落地实验方案设计（定性+定量+对比+消融）</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#6-%E7%A0%94%E7%A9%B6%E9%9A%BE%E7%82%B9%E3%80%81%E5%8F%AF%E8%A1%8C%E6%80%A7%E4%B8%8E%E9%A3%8E%E9%99%A9%E5%88%86%E6%9E%90"><span class="toc-content-number">1.12.6.</span> <span class="toc-content-text">6. 研究难点、可行性与风险分析</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#7-%E8%AE%BA%E6%96%87%E5%AE%8C%E6%95%B4%E7%AB%A0%E8%8A%82%E6%A1%86%E6%9E%B6%E8%BE%93%E5%87%BA"><span class="toc-content-number">1.12.7.</span> <span class="toc-content-text">7. 论文完整章节框架输出</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#8-%E5%90%8E%E7%BB%AD%E7%A0%94%E7%A9%B6%E6%8E%A8%E8%BF%9B%E6%AD%A5%E9%AA%A4"><span class="toc-content-number">1.12.8.</span> <span class="toc-content-text">8. 后续研究推进步骤</span></a></li></ol></li><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#%E8%BE%93%E5%87%BA%E6%A0%BC%E5%BC%8F%E8%A6%81%E6%B1%82"><span class="toc-content-number">1.13.</span> <span class="toc-content-text">输出格式要求</span></a></li></ol></li><li class="toc-content-item toc-content-level-1"><a class="toc-content-link" href="#%E6%88%91%E7%9A%84%E7%A0%94%E7%A9%B6%E6%83%B3%E6%B3%95%EF%BC%9A"><span class="toc-content-number">2.</span> <span class="toc-content-text">我的研究想法：</span></a></li></ol></div></aside><div class="toc-blank" onclick="tocToggle()"></div></div><script type="text/x-mathjax-config">MathJax.Hub.Config({
+  tex2jax: {
+    inlineMath: [ ['$','$'], ["\\(","\\)"]  ],
+    displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+    processEscapes: true,
+    skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+  }
+});
+MathJax.Hub.Queue(function() {
+  var all = MathJax.Hub.getAllJax(), i;
+  for(i=0; i < all.length; i += 1) {
+    all[i].SourceElement().parentNode.className += ' has-jax';
+  }
+});
+</script><script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.8/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async="async"></script></div></div><div id="tool-bar"><div id="tool-bar-main"><div id="tool-toggle" onclick="toolToggle()" title="设置"><i class="fa-solid fa-gear"></i></div><div id="toc-toggle" onclick="tocToggle()" title="目录"><i class="fa-solid fa-list-ul"></i></div><div id="go-to-comment" onclick="gotoComment()" title="评论"><i class="fa-regular fa-message fa-flip-horizontal"></i></div><div id="back-to-top" onclick="scrollToTop()" title="返回顶部"><i class="fa-solid fa-chevron-up"></i></div></div><div id="tool-bar-more" style="display: none;"><div id="darkmode-switch" onclick="darkmodeSwitch()" title="深色模式"><i class="fa-solid fa-circle-half-stroke"></i></div><div id="font-size-increase" onclick="fontSizeIncrease()" title="放大字体"><i class="fa-solid fa-plus"></i></div><div id="font-size-decrease" onclick="fontSizeDecrease()" title="缩小字体"><i class="fa-solid fa-minus"></i></div></div></div><div id="search-panel"><div class="search-container"><div class="search-head"><div class="search-title"><span><i class="fa-solid fa-paw"></i>搜索</span></div><div class="search-close-btn" onclick="toggleSearchWindow()"><i class="fa-regular fa-circle-xmark"></i></div></div><div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input id="search-input" type="text" placeholder="请输入需要搜索的内容……" value=""/></div><div class="search-body"><div id="search-count">匹配结果数: </div><div id="search-result"></div><div id="search-result-empty">未搜索到匹配的文章。</div></div></div></div><footer><div class="footer-content"><div class="copyright-info"><i class="fa-regular fa-copyright fa-xs"></i><span>2022 - 2026 </span><a href="/about">Schwertlilien</a><i class="fa-solid fa-cat fa-sm"></i><span>Powered by </span><a href="https://hexo.io/" target="_blank">Hexo</a><span> &amp; </span><a href="https://github.com/chanwj/hexo-theme-meow" target="_blank" title="v2.1.0">Theme Meow</a></div><div class="pageview-site"><span id="busuanzi_container_site_pv">总访问量 : <span id="busuanzi_value_site_pv"><i class="fa-solid fa-spinner"></i></span></span><span id="busuanzi_container_site_uv">总访客数 : <span id="busuanzi_value_site_uv"><i class="fa-solid fa-spinner"></i></span></span></div></div></footer>
+<script>const GLOBAL_CONFIG = {
+  comment: { theme: 'preferred_color_scheme'}
+}
+</script>
+<script src="/js/third-party/darkmode.js"></script>
+<script>var options = {
+  dark: '/css/darkmode.css',
+  startAt: '24:00',
+  endAt: '06:00',
+  checkSystemScheme: 'false',
+  saveOnToggle: 'true'
+};
+var darkMode = new DarkMode(options);
+// change comment theme synchronously 同步修改评论区主题
+if (darkMode.getMode() == "dark" && (true || true)) {
+  if (document.getElementById('comment')) {
+    document.getElementById('comment').getElementsByTagName('script')[0].setAttribute('data-theme', 'noborder_dark');
+  }
+}
+</script><script>if (localStorage.getItem('font-size')) {
+  document.querySelector('.post-content').style.fontSize = localStorage.getItem('font-size') + 'px';
+}
+</script>
+<script src="/js/theme/tool-bar.js"></script>
+
+
+<script src="/js/theme/menu.js"></script>
+<script src="/js/theme/article-views.js" defer="defer"></script>
+<script src="/js/third-party/clipboard.min.js"></script>
+
+
+<script src="/js/theme/copy.js"></script>
+<script>copyCode();
+</script>
+<script src="/js/jquery-3.7.1.min.js"></script>
+
+
+<script src="/js/theme/search.js"></script>
+<script>searchFunc('/search.xml', 'search-input', 'search-result');
+</script></body></html>

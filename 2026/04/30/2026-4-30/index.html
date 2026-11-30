@@ -1,0 +1,119 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="author" content="Schwertlilien"/><meta name="keyword"/><meta name="description" content="属性解耦 对于长尾类别的稀有的类别分别进行准确度的分析 将食品分割从“封闭集分类”推进到“可解释的语义属性解析 + 大模型常识推理” 研究挑战 菜品重叠和边界模糊； 共享食材导致的类间混淆； 极端长尾分布； 跨餐厅的零训练部署。  方法 分割模型：改进的Mask2Former，包含可变形注意力、食材感知FPN、食材组合一致性约束模块。 输出头：食材多标签头、烹饪方式多头、掩码头。 训练：重叠感知损">
+<meta property="og:type" content="article">
+<meta property="og:title" content="2026-4-30">
+<meta property="og:url" content="https://schwertlin.github.io/2026/04/30/2026-4-30/index.html">
+<meta property="og:site_name" content="Schwertlilien">
+<meta property="og:description" content="属性解耦 对于长尾类别的稀有的类别分别进行准确度的分析 将食品分割从“封闭集分类”推进到“可解释的语义属性解析 + 大模型常识推理” 研究挑战 菜品重叠和边界模糊； 共享食材导致的类间混淆； 极端长尾分布； 跨餐厅的零训练部署。  方法 分割模型：改进的Mask2Former，包含可变形注意力、食材感知FPN、食材组合一致性约束模块。 输出头：食材多标签头、烹饪方式多头、掩码头。 训练：重叠感知损">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-04-30T02:34:36.000Z">
+<meta property="article:modified_time" content="2026-10-10T08:22:33.540Z">
+<meta property="article:author" content="Schwertlilien">
+<meta property="article:tag" content="食品计算">
+<meta name="twitter:card" content="summary"><title>2026-4-30 - Schwertlilien - -----personal blog-----</title><link rel="shortcut icon" href="/img/site-icon.png"><link rel="stylesheet" href="/css/style.css?v=reading-stats-1" id="dm-light"/>
+<link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+<script src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" async></script>
+<meta name="generator" content="Hexo 7.3.0"></head><body><header><div class="top-nav" ondblclick="scrollToTop()"><div class="nav-info"><div class="nav-icon"><img id="nav-icon" src="/img/site-icon.png"/></div><div class="nav-title"><a id="nav-title" href="/" title="主页">Schwertlilien</a></div></div><div class="nav-ribbon"><div class="top-menu-expanded"><a class="top-menu-item" href="/archives"><span>归档</span></a><a class="top-menu-item" href="/categories"><span>分类</span></a><a class="top-menu-item" href="/tags"><span>标签</span></a><a class="top-menu-item" href="/popular/"><span>热门</span></a><a class="top-menu-item" href="/about"><span>关于</span></a></div><div class="top-search" onclick="toggleSearchWindow()"><div id="top-search-btn" title="搜索"><i class="icon fa-solid fa-magnifying-glass"></i><span>搜索</span></div></div><div id="top-menu-btn" onclick="openTopMenu()" title="打开菜单"><i class="fa-solid fa-bars fa-lg"></i></div></div></div></header><div id="top-menu-hidden"><div class="menu-hidden-content"><div class="menu-hidden-nav"><a class="menu-hidden-item" href="/archives"><i class="fa-solid fa-box-archive fa-sm"></i><span>归档</span></a><a class="menu-hidden-item" href="/categories"><i class="fa-regular fa-folder-open fa-sm"></i><span>分类</span></a><a class="menu-hidden-item" href="/tags"><i class="fa-solid fa-tags fa-sm"></i><span>标签</span></a><a class="menu-hidden-item" href="/popular/"><i class="fa-solid fa-paw fa-sm"></i><span>热门</span></a><a class="menu-hidden-item" href="/about"><i class="fa-solid fa-paw fa-sm"></i><span>关于</span></a></div></div><div class="menu-hidden-blank" onclick="closeTopMenu()"></div></div>
+<div class="blog-info"><div class="blog-pic"><img id="blog-pic" src="/img/site-icon.png"/></div><div class="blog-title"><i class="fa-solid fa-paw fa-2xs fa-rotate-by"></i><span>Schwertlilien</span><i class="fa-solid fa-paw fa-2xs fa-rotate-by"></i></div><div class="blog-desc">As a recoder: notes and ideas.</div></div><div class="main"><div class="main-content"><article class="post"><div class="post-title"><h1><i class="fa-solid fa-paw"></i>2026-4-30</h1></div><div class="post-info"><div class="post-info-first-line"><div class="post-date"><i class="icon fa-regular fa-calendar-plus" title="发布日期"></i><time class="publish-time">2026-04-30</time><i class="icon fa-regular fa-calendar-check" title="更新日期"></i><time class="update-time">2026-10-10</time></div>
+<div class="post-categories"><i class="icon fa-regular fa-folder-open" title="分类"></i><a class="post-category" href="/categories/%E5%B7%A5%E4%BD%9C/">工作</a></div>
+<div class="post-tags"><i class="icon fa-solid fa-tags" title="标签"></i><a class="post-tag" href="/tags/%E9%A3%9F%E5%93%81%E8%AE%A1%E7%AE%97/">食品计算</a></div></div><div class="post-info-second-line"><div class="post-copyright"><i class="icon fa-brands fa-creative-commons" title="版权声明"></i><span>版权声明: </span><a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans" title="CC BY-NC-ND 4.0">署名-非商业性使用-禁止演绎 4.0</a></div>
+<div class="post-word-count"><i class="icon fa-solid fa-pen-to-square"></i><span>全文约4.0K字</span></div><div class="pageview-post article-views-live" data-url="https://schwertlin.github.io/2026/04/30/2026-4-30/" data-api="https://bsz.iirose.cn/api"><i class="icon fa-regular fa-eye"></i><span>阅读量：</span><span class="article-views-value">0</span><span class="article-views-status" role="status" aria-live="polite"></span><noscript>（需要启用 JavaScript 才能更新）</noscript></div></div></div><div class="post-content"><p>属性解耦</p>
+<p>对于长尾类别的稀有的类别分别进行准确度的分析</p>
+<p>将食品分割从“封闭集分类”推进到“可解释的语义属性解析 + 大模型常识推理”</p>
+<h2 id="研究挑战"><a href="#研究挑战" class="headerlink" title="研究挑战"></a>研究挑战</h2><ol>
+<li>菜品重叠和边界模糊；</li>
+<li>共享食材导致的类间混淆；</li>
+<li>极端长尾分布；</li>
+<li>跨餐厅的零训练部署。</li>
+</ol>
+<h2 id="方法"><a href="#方法" class="headerlink" title="方法"></a>方法</h2><ol>
+<li>分割模型：改进的Mask2Former，包含可变形注意力、食材感知FPN、食材组合一致性约束模块。</li>
+<li>输出头：食材多标签头、烹饪方式多头、掩码头。</li>
+<li>训练：重叠感知损失、多标签BCE、跨模态对比损失。</li>
+<li>推理：模型输出语义描述 → LLM结合菜单文本做匹配与结算。</li>
+</ol>
+<p><strong>输入输出</strong>：</p>
+<ul>
+<li>训练时输入：图像 + 解析自DishSeg24k标签的食材/烹饪多热向量（监督信号）。</li>
+<li>推理时输入：图像。</li>
+<li>输出：实例掩码 + 食材列表 + 烹饪方式；经LLM转换后输出菜名和价格。</li>
+</ul>
+<h2 id="相关文献"><a href="#相关文献" class="headerlink" title="相关文献"></a>相关文献</h2><h2 id="1-食品分割数据集与方法"><a href="#1-食品分割数据集与方法" class="headerlink" title="1. 食品分割数据集与方法"></a>1. 食品分割数据集与方法</h2><p>食品分割基准在近年取得了实质进展,从早期的分类标注逐步演进至像素级语义解析。<strong>UECFoodPixComplete</strong>（Okamoto &amp; Yanai, 2021）提供了 10,000 张菜品图像与 102 类像素标注,是日式菜系首个大规模分割基准。<strong>FoodSeg103</strong>（Wu et al., 2021）首次引入了 103 类食材级分割标注,使模型能够学习食材层面的视觉模式,突破了菜系分类的粗粒度限制。近期,更多多模态数据集涌现：<strong>Uni-Food</strong> 提供 10 万样本的统一标注,覆盖分类、食材识别与营养估计；<strong>SFOOD</strong> 引入光谱信息以补充可见光视觉特征,包含 3,266 个食品类别及 235 万数据点；<strong>DailyFood-172</strong> 与 <strong>DailyFood-16</strong> 专门针对日常真实用餐场景设计,评估模型从学术基准向实际应用的迁移能力。跨菜品文化方面,<strong>CuisineWorld Benchmark</strong> 整合了多样数据集与评估协议,旨在实现全球菜系建模。用户自建的 <strong>DishSeg24k</strong> 与此形成明确差异化：它聚焦<strong>实例级</strong>菜品分割,覆盖 278 个细粒度类别且具有极端重叠与长尾分布,是目前最贴近真实智能结算场景的基准。</p>
+<p>在方法层面,食品分割技术经历了从 CNN 到 Transformer 的范式跃迁。基于视觉 Transformer 的迁移学习方案（如 BEiT）在 FoodSeg103 上达到 49.4 mIoU 的当时最优成绩。<strong>IGSMNet</strong> 提出将食材信息编码后与视觉特征通过跨模态注意力对齐,显著提升了对食材组成复杂的菜品识别能力。<strong>CBDTN</strong> 引入边界感知模块与可变形 ROI 池化,专门针对食品边界的模糊性进行精细化建模。<strong>Multi-View Edge Attention Network</strong> 则从多视角边缘注意力的角度,强化了细粒度食品分割中的轮廓感知与食材边界判别。在基础模型方面,<strong>Zero-Shot SAM for Food</strong> 系统研究了 SAM 在食品领域的零样本能力,为提示式分割在食品场景的应用提供了基准评估。此外,已有研究者针对印度多汤汁、高混合特性的菜品,开发了智能结算与营养估计一体化流水线,从系统层面验证了视觉模型在多元饮食文化场景中的实际可行性。</p>
+<p>然而,现有食品分割方法普遍聚焦于封闭世界假设下的 mIoU 提升,极少触及<strong>类别开放、跨餐厅泛化</strong>这一智能结算的核心需求。用户的工作正是在这一空位上给出了系统级解答。</p>
+<h2 id="2-查询式实例分割框架"><a href="#2-查询式实例分割框架" class="headerlink" title="2. 查询式实例分割框架"></a>2. 查询式实例分割框架</h2><p>查询式（Query-based）分割框架已将实例分割统一为端到端的集合预测问题。<strong>MaskFormer</strong> 重新定义了语义分割为“掩码分类”任务,使语义与实例分割共享同一架构。<strong>Mask2Former</strong> 在此基础上引入掩码交叉注意力与多尺度查询优化,在 COCO 实例分割达 50.1 AP、ADE20K 语义分割达 57.7 mIoU,成为通用分割的核心基线。<strong>OneFormer</strong> 通过任务条件联合训练进一步统一了语义、实例与全景分割,实现架构与任务的彻底融合。</p>
+<p>针对密集场景中新物体的适应性问题,<strong>Mixed-Query Transformer (MQ-Former)</strong> 设计了混合查询机制,通过交叉注意力融合不同类型查询,能够跨数据规模与任务多样性无缝扩展。<strong>DYNAFormer</strong> 提出锚点掩码引导的动态查询更新与查询去噪机制,显著提升了复杂结构中对象位置感知与分割精度。<strong>MIQ-SAM3D</strong> 将竞争式查询优化策略应用于多实例 3D 分割,通过查询间的竞争与精炼实现从单点提示到多实例掩码的转换。</p>
+<p>在边界与重叠问题上,<strong>边界特征增强的实例分割模块</strong>已证明能够精确分离重叠物体,特别是针对水果等低对比度重叠场景。<strong>MAWNet</strong> 通过多头注意力机制专门处理高密度遮挡与重叠水果的分割问题,证明多头注意力在局部特征竞争中具有自然优势。另一项针对低对比度菜品重叠的专门研究提出了基于滤波的分离策略,证明通过后处理精细化掩码边界可有效缓解重叠误分。</p>
+<p>上述进展为用户的改进方向提供了直接的技术支撑——可变形注意力、查询竞争机制、边界特征增强模块均可针对菜品重叠与边界模糊问题进行定制化设计。</p>
+<h2 id="3-开放词汇语义分割"><a href="#3-开放词汇语义分割" class="headerlink" title="3. 开放词汇语义分割"></a>3. 开放词汇语义分割</h2><p>开放词汇语义分割旨在超越训练类别词表,实现对新概念的分割。CLIP（Radford et al., ICML 2021）作为图文对比预训练的里程碑,为视觉-语言对齐提供了基础能力,后被广泛引入分割任务。<strong>OVSeg</strong>（Liang et al., CVPR 2023）通过掩码适应的 CLIP 实现开放词汇分割,是这一方向的代表性工作。<strong>CAT-Seg</strong> 引入代价聚合机制以提升大规模开放词汇场景下的分割质量。</p>
+<p>近期进展聚焦于如何保持模型泛化性的同时适配开放场景。<strong>Generalization-Preserving Adaptation (GPA)</strong> 专门针对 VLM 在开放词汇场景中的“灾难性遗忘”问题,提出保留泛化性的适配策略,在维持已知类性能的同时扩展未知类识别能力。<strong>Distilling Spectral Graph</strong> 采用免训练方案,利用谱图方法对 VLM 的 patch 级预测进行全局优化,实现可部署的开放词汇分割。<strong>From Open-Vocabulary to Vocabulary-Free Segmentation</strong> 更进一步,消除了对手动指定候选类别的依赖,通过自动发现与聚类实现完全自主的语义分割,标志着该领域能力边界的进一步扩展。</p>
+<p>另一重要进展是<strong>训练无关的推理增强</strong>：<strong>LPOSS</strong> 通过 Patch 与 Pixel 之间的标签传播实现即插即用的开放词汇分割,无需任何微调即可提升推理质量。<strong>Effective SAM Combination</strong> 将 SAM 的通用掩码提议能力与 CLIP 的视觉-语言对齐结合,构建了 SAM+CLIP 的级联框架,为开放词汇分割提供了强基线。在跨域泛化方面,<strong>Leveraging Depth and Language</strong> 引入深度信息作为辅助模态,增强了视觉-语言模型在未见域中的分割鲁棒性。</p>
+<p>然而,这些开放词汇分割方法仍依赖 CLIP 的视觉-文本相似度进行推理,在视觉高度相似、语义不同的菜品间（如“番茄炒蛋”vs“番茄牛腩”）易产生混淆——这是用户引入 LLM 常识推理的独特价值所在。</p>
+<h2 id="4-组合式零样本学习与食品知识增强"><a href="#4-组合式零样本学习与食品知识增强" class="headerlink" title="4. 组合式零样本学习与食品知识增强"></a>4. 组合式零样本学习与食品知识增强</h2><p>组合式零样本学习（CZSL）将对象视为属性（如食材、烹饪方式）的组合,通过已知属性的重组识别未知类别。<strong>SalientFusion</strong> 在食品领域首次提出 Compositional Zero-Shot Food Recognition（CZSFR）任务,将菜品与食材自然对应为 CZSL 中的“属性-对象”组合,利用显著上下文融合策略实现未见过食品类别的识别。<strong>KEFS</strong> 通过语义知识增强的特征合成框架,利用扩散模型为零样本检测器生成富含语义信息的新样本特征,在 UECFOOD-256 上取得 1.8%–3.7% 的提升。<strong>SeeDS</strong> 提出了语义可分离的扩散合成器,通过对食材级语义的解耦建模生成高质量训练特征。此外,<strong>MultiFoodChat</strong> 构建了对话驱动的多代理框架,在零样本条件下无需重新训练即可适应新类别,展示了交互式推理在食品识别中的潜力。</p>
+<p>在大模型与食品知识的结合方面,<strong>DietAI24</strong> 将多模态大语言模型（MLLM）与 RAG 技术整合,通过检索权威营养数据库来纠正 VLM 对食材成分与营养价值的识别偏差,证明了外部知识库在食品视觉任务中的实际增益。<strong>SARI</strong> 提出了分阶段感知的食材识别方法,针对烹饪过程中食材外观的物理变化（如颜色、质地）进行时序建模,实现了烹饪场景下的鲁棒食材跟踪。<strong>IGSMNet</strong> 进一步将食材语义与视觉特征在空间维度上进行精细对齐,通过动态位置编码与局部注意力实现细粒度的菜品构成理解。</p>
+<p>这些工作共同揭示了一个趋势：<strong>将食材组合信息引入视觉识别是实现跨菜系泛化的关键路径</strong>。用户的方案——通过组合式食材+烹饪方式输出,并交由 LLM 完成跨菜单匹配——恰恰处于 CZSL 与大模型推理的交叉点上。</p>
+<h2 id="5-大模型推理与像素级视觉推理"><a href="#5-大模型推理与像素级视觉推理" class="headerlink" title="5. 大模型推理与像素级视觉推理"></a>5. 大模型推理与像素级视觉推理</h2><p>大语言模型在视觉推理方面的最新进展为用户的感知-推理分离架构提供了强有力的支撑。<strong>UniPixel</strong>（NeurIPS 2025 收录）首次在单一模型中统一了目标指代、像素级分割与区域推理,证明了多模态大模型可直接实现像素级视觉推理,而无需外挂分割工具。<strong>RSVP</strong> 提出通过视觉提示与多模态思维链实现推理分割,将语言层面的思维链机制与视觉定位相结合,解决了在仅依赖文本推理时缺乏视觉基础的痛点。<strong>ThinkFirst</strong> 在无需任何训练的设定下,利用 GPT 的思维链进行推理分割,支持多模态输入（文本、图像涂鸦）的连续交互与迭代精炼。</p>
+<p>在系统架构层面,<strong>VISTA-Gym</strong> 构建了可扩展的通用多模态推理基准与训练环境,使 VLM 能够在 RL 训练框架中学习整合视觉推理与工具调用的能力,为视觉 Agent 提供了标准化训练与评估平台。<strong>DeepEyes</strong> 展示了用端到端 RL 训练的视觉推理模型,其主动感知策略学会了在推理过程中选择性地参照视觉信息,实现了类似人类视觉推理的渐进探索行为。</p>
+<p>这些进展表明,将视觉感知与语言推理分离的架构（即用户的设计思路）具有充分的理论基础与实践验证。用户将分割模型定位为“通用速写师”、LLM 作为推理引擎的设计选择,与 NeurIPS/ICLR 等顶会的前沿趋势高度吻合。</p>
+<h2 id="6-长尾学习与混合专家模型"><a href="#6-长尾学习与混合专家模型" class="headerlink" title="6. 长尾学习与混合专家模型"></a>6. 长尾学习与混合专家模型</h2><p>混合专家（MoE）已成为长尾视觉识别的重要范式。<strong>DQRoute</strong> 采用难度感知的动态专家路由,每个专家专注于类别分布中的特定区域（常见类 vs 稀有类）,通过专家特定的 OOD 检测器实现无需中央路由器的自适应推理。<strong>ICL（独立与协作学习）</strong> 框架在 MoE 基础上提出：每个专家独立优化以确保对局部类别分布的适应力,同时引入协作机制保证全局最优性,解决了传统 MoE 在长尾设置下专家坍缩的问题。<strong>DMoE-ViT</strong> 将难度感知的分层样本划分、多专家机制与不确定性量化相结合,以解决类内长尾问题,证明了 MoE 在跨模态领域的可迁移性。</p>
+<p>在长尾识别的解耦策略方面,<strong>Decouple</strong>（Kang et al., ICLR 2020）奠定了表示学习与分类器学习分离的经典范式。<strong>BBN</strong>（Zhou et al., CVPR 2020）提出双边分支网络,通过累积学习动态调整表示学习与分类器学习的权重分配。<strong>RIDE</strong>（Wang et al., ICLR 2021）引入分布感知的多专家路由,每个专家处理不同分布区间的样本。<strong>Long-tailed Classification by Keeping the Good and Removing the Bad Momentum</strong>（Zhang et al., ICLR 2022）进一步改进了长尾条件下动量更新的负效应。</p>
+<p>针对分层标签分布变化这一现实场景,<strong>Harnessing Hierarchical Label Distribution Variations in Test-Agnostic Long-Tail Recognition</strong> 探索了测试阶段标签分布未知且任意倾斜的极端情况,证实传统 MoE 方法仅针对预设的有限分布模式,在该场景下表现不足,因此需要更加分布鲁棒的路由策略。</p>
+<p>用户已有的 FEAST 中的 MoE 双 critic 平衡方案与上述 ICL 方向高度一致。将这些思想扩展到“知识专家”（如食材专家、烹饪方式专家）是自然的技术延伸。</p>
+<h2 id="7-数据增强与小样本分割"><a href="#7-数据增强与小样本分割" class="headerlink" title="7. 数据增强与小样本分割"></a>7. 数据增强与小样本分割</h2><p>在数据增强方面,<strong>Copy-Paste</strong>（Ghiasi et al., CVPR 2021）已被证明是实例分割中极有效的数据增强方法,可将稀有实例从源图复制到多样背景中显著提升模型泛化能力。<strong>SNIDA</strong> 提出了语义引导的非线性实例级数据增强,通过解耦前景与背景、在语义指导下实现非线性变换与重组,进一步提升了小样本检测设置下的数据多样性。<strong>IDA（Instance-Aware Data Augmentation）</strong> 基于目标相对大小对支持图像进行自适应增强,专门针对小样本分割中标注稀疏的问题。<strong>MaskDiff</strong> 则将扩散概率模型引入小样本实例分割,通过学习二元掩码的条件分布生成多样化的伪掩码样本,是对掩码级数据生成的创新探索。</p>
+<p>在生成式增强方面,随着 Stable Diffusion 等文生图模型的成熟,已有食品专用方法如 <strong>MLA-Diff</strong> 通过食材嵌入与图像特征融合,在扩散过程中实现食材到图像的精准映射,为稀有菜品的高质量视觉生成提供了可行路径。</p>
+<p><strong>与用户方案的关系</strong>：用户的组合式语义输出从本质上是数据增强的替代方案——通过将菜品分解为共享的食材与烹饪属性,模型无需生成新图像即可让稀有类别共享常见食材的丰富视觉知识。若后续需要进一步提升小样本性能,上述数据增强方法可作为补充实验验证组合式表示相对于数据增强的独特优势。</p>
+</div><div class="post-end"><div class="post-prev"><a href="/2026/05/07/2026-5-7/" title="上一篇文章"><i class="fa-solid fa-chevron-left fa-lg"></i></a></div><div class="post-next"><a href="/2026/04/28/2026-4-24/" title="下一篇文章"><i class="fa-solid fa-chevron-right fa-lg"></i></a></div></div></article><div class="comment" id="comment"><script src="https://giscus.app/client.js" data-repo="SchwertLin/SwertLin_Blog_Comment" data-repo-id="R_kgDONXjrCQ" data-category="Announcements" data-category-id="DIC_kwDONXjrCc4Cky9X" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="zh-CN" crossorigin="anonymous" async="async"></script></div><div id="post-toc"><aside class="toc-aside"><div class="toc-title"><span><i class="fa-solid fa-paw"></i>目录</span></div><div class="toc-container" id="toc-body"><ol class="toc-content"><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#%E7%A0%94%E7%A9%B6%E6%8C%91%E6%88%98"><span class="toc-content-number">1.</span> <span class="toc-content-text">研究挑战</span></a></li><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#%E6%96%B9%E6%B3%95"><span class="toc-content-number">2.</span> <span class="toc-content-text">方法</span></a></li><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#%E7%9B%B8%E5%85%B3%E6%96%87%E7%8C%AE"><span class="toc-content-number">3.</span> <span class="toc-content-text">相关文献</span></a></li><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#1-%E9%A3%9F%E5%93%81%E5%88%86%E5%89%B2%E6%95%B0%E6%8D%AE%E9%9B%86%E4%B8%8E%E6%96%B9%E6%B3%95"><span class="toc-content-number">4.</span> <span class="toc-content-text">1. 食品分割数据集与方法</span></a></li><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#2-%E6%9F%A5%E8%AF%A2%E5%BC%8F%E5%AE%9E%E4%BE%8B%E5%88%86%E5%89%B2%E6%A1%86%E6%9E%B6"><span class="toc-content-number">5.</span> <span class="toc-content-text">2. 查询式实例分割框架</span></a></li><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#3-%E5%BC%80%E6%94%BE%E8%AF%8D%E6%B1%87%E8%AF%AD%E4%B9%89%E5%88%86%E5%89%B2"><span class="toc-content-number">6.</span> <span class="toc-content-text">3. 开放词汇语义分割</span></a></li><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#4-%E7%BB%84%E5%90%88%E5%BC%8F%E9%9B%B6%E6%A0%B7%E6%9C%AC%E5%AD%A6%E4%B9%A0%E4%B8%8E%E9%A3%9F%E5%93%81%E7%9F%A5%E8%AF%86%E5%A2%9E%E5%BC%BA"><span class="toc-content-number">7.</span> <span class="toc-content-text">4. 组合式零样本学习与食品知识增强</span></a></li><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#5-%E5%A4%A7%E6%A8%A1%E5%9E%8B%E6%8E%A8%E7%90%86%E4%B8%8E%E5%83%8F%E7%B4%A0%E7%BA%A7%E8%A7%86%E8%A7%89%E6%8E%A8%E7%90%86"><span class="toc-content-number">8.</span> <span class="toc-content-text">5. 大模型推理与像素级视觉推理</span></a></li><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#6-%E9%95%BF%E5%B0%BE%E5%AD%A6%E4%B9%A0%E4%B8%8E%E6%B7%B7%E5%90%88%E4%B8%93%E5%AE%B6%E6%A8%A1%E5%9E%8B"><span class="toc-content-number">9.</span> <span class="toc-content-text">6. 长尾学习与混合专家模型</span></a></li><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#7-%E6%95%B0%E6%8D%AE%E5%A2%9E%E5%BC%BA%E4%B8%8E%E5%B0%8F%E6%A0%B7%E6%9C%AC%E5%88%86%E5%89%B2"><span class="toc-content-number">10.</span> <span class="toc-content-text">7. 数据增强与小样本分割</span></a></li></ol></div></aside><div class="toc-blank" onclick="tocToggle()"></div></div><script type="text/x-mathjax-config">MathJax.Hub.Config({
+  tex2jax: {
+    inlineMath: [ ['$','$'], ["\\(","\\)"]  ],
+    displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+    processEscapes: true,
+    skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+  }
+});
+MathJax.Hub.Queue(function() {
+  var all = MathJax.Hub.getAllJax(), i;
+  for(i=0; i < all.length; i += 1) {
+    all[i].SourceElement().parentNode.className += ' has-jax';
+  }
+});
+</script><script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.8/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async="async"></script></div></div><div id="tool-bar"><div id="tool-bar-main"><div id="tool-toggle" onclick="toolToggle()" title="设置"><i class="fa-solid fa-gear"></i></div><div id="toc-toggle" onclick="tocToggle()" title="目录"><i class="fa-solid fa-list-ul"></i></div><div id="go-to-comment" onclick="gotoComment()" title="评论"><i class="fa-regular fa-message fa-flip-horizontal"></i></div><div id="back-to-top" onclick="scrollToTop()" title="返回顶部"><i class="fa-solid fa-chevron-up"></i></div></div><div id="tool-bar-more" style="display: none;"><div id="darkmode-switch" onclick="darkmodeSwitch()" title="深色模式"><i class="fa-solid fa-circle-half-stroke"></i></div><div id="font-size-increase" onclick="fontSizeIncrease()" title="放大字体"><i class="fa-solid fa-plus"></i></div><div id="font-size-decrease" onclick="fontSizeDecrease()" title="缩小字体"><i class="fa-solid fa-minus"></i></div></div></div><div id="search-panel"><div class="search-container"><div class="search-head"><div class="search-title"><span><i class="fa-solid fa-paw"></i>搜索</span></div><div class="search-close-btn" onclick="toggleSearchWindow()"><i class="fa-regular fa-circle-xmark"></i></div></div><div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input id="search-input" type="text" placeholder="请输入需要搜索的内容……" value=""/></div><div class="search-body"><div id="search-count">匹配结果数: </div><div id="search-result"></div><div id="search-result-empty">未搜索到匹配的文章。</div></div></div></div><footer><div class="footer-content"><div class="copyright-info"><i class="fa-regular fa-copyright fa-xs"></i><span>2022 - 2026 </span><a href="/about">Schwertlilien</a><i class="fa-solid fa-cat fa-sm"></i><span>Powered by </span><a href="https://hexo.io/" target="_blank">Hexo</a><span> &amp; </span><a href="https://github.com/chanwj/hexo-theme-meow" target="_blank" title="v2.1.0">Theme Meow</a></div><div class="pageview-site"><span id="busuanzi_container_site_pv">总访问量 : <span id="busuanzi_value_site_pv"><i class="fa-solid fa-spinner"></i></span></span><span id="busuanzi_container_site_uv">总访客数 : <span id="busuanzi_value_site_uv"><i class="fa-solid fa-spinner"></i></span></span></div></div></footer>
+<script>const GLOBAL_CONFIG = {
+  comment: { theme: 'preferred_color_scheme'}
+}
+</script>
+<script src="/js/third-party/darkmode.js"></script>
+<script>var options = {
+  dark: '/css/darkmode.css',
+  startAt: '24:00',
+  endAt: '06:00',
+  checkSystemScheme: 'false',
+  saveOnToggle: 'true'
+};
+var darkMode = new DarkMode(options);
+// change comment theme synchronously 同步修改评论区主题
+if (darkMode.getMode() == "dark" && (true || true)) {
+  if (document.getElementById('comment')) {
+    document.getElementById('comment').getElementsByTagName('script')[0].setAttribute('data-theme', 'noborder_dark');
+  }
+}
+</script><script>if (localStorage.getItem('font-size')) {
+  document.querySelector('.post-content').style.fontSize = localStorage.getItem('font-size') + 'px';
+}
+</script>
+<script src="/js/theme/tool-bar.js"></script>
+
+
+<script src="/js/theme/menu.js"></script>
+<script src="/js/theme/article-views.js" defer="defer"></script>
+<script src="/js/third-party/clipboard.min.js"></script>
+
+
+<script src="/js/theme/copy.js"></script>
+<script>copyCode();
+</script>
+<script src="/js/jquery-3.7.1.min.js"></script>
+
+
+<script src="/js/theme/search.js"></script>
+<script>searchFunc('/search.xml', 'search-input', 'search-result');
+</script></body></html>

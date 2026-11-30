@@ -2141,6 +2141,101 @@ header {
   border-radius: 10px;
   padding: 0.5px 10px;
 }
+.popular-container {
+  width: 85%;
+  margin: 0 auto;
+  padding: 24px 0;
+}
+.popular-eyebrow {
+  color: #f9802d;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+}
+.popular-heading h1 {
+  color: #f9802d;
+  margin: 10px 0;
+}
+.popular-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  font-size: 13px;
+  opacity: 0.75;
+  margin: 24px 0;
+}
+.popular-list {
+  list-style: none;
+  padding: 0;
+}
+.popular-item {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 22px 0;
+  border-bottom: 1px solid rgba(140,140,140,0.2);
+}
+.popular-rank {
+  flex: 0 0 2ch;
+  font-size: 25px;
+  color: #f9802d;
+  font-variant-numeric: tabular-nums;
+}
+.popular-article {
+  flex: 1;
+  min-width: 0;
+}
+.popular-article a {
+  font-size: 18px;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.popular-article time {
+  display: block;
+  opacity: 0.65;
+  font-size: 12px;
+  margin-top: 6px;
+}
+.popular-views {
+  text-align: right;
+  white-space: nowrap;
+}
+.popular-views strong {
+  display: block;
+  color: #f9802d;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.popular-views span {
+  font-size: 12px;
+  opacity: 0.65;
+}
+.popular-empty {
+  padding: 35px 0;
+}
+.popular-footnote,
+.popular-notice {
+  font-size: 13px;
+  line-height: 1.8;
+  opacity: 0.75;
+}
+.article-views-summary {
+  margin-left: 12px;
+}
+.article-views-status {
+  font-size: 12px;
+  margin-left: 6px;
+}
+@media screen and (max-width: 768px) {
+  .popular-container {
+    width: 90%;
+  }
+  .popular-item {
+    gap: 12px;
+  }
+  .popular-article a {
+    font-size: 16px;
+  }
+}
 #search-panel {
   position: fixed;
   top: 50px;

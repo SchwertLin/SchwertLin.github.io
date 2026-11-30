@@ -1,0 +1,133 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="author" content="Schwertlilien"/><meta name="keyword"/><meta name="description" content="1.1 现有框架的分析    框架类型 代表工作 菜品的适配性 不足     框检测 + 分割 Mask R-CNN 预设“物体是独立可框选的”，但菜品经常堆叠、共用容器、无清晰边界。框很难精确框住一道菜而不包含相邻菜品。 对重叠严重、边界模糊的菜品，框检测本身就会失败。   查询式分割（你目前的路线） Mask2Former, FEAST 不需要框，直接预测全局的 N 个 mask + clas">
+<meta property="og:type" content="article">
+<meta property="og:title" content="开放词汇下的组合分割">
+<meta property="og:url" content="https://schwertlin.github.io/2026/04/28/2026-4-24/index.html">
+<meta property="og:site_name" content="Schwertlilien">
+<meta property="og:description" content="1.1 现有框架的分析    框架类型 代表工作 菜品的适配性 不足     框检测 + 分割 Mask R-CNN 预设“物体是独立可框选的”，但菜品经常堆叠、共用容器、无清晰边界。框很难精确框住一道菜而不包含相邻菜品。 对重叠严重、边界模糊的菜品，框检测本身就会失败。   查询式分割（你目前的路线） Mask2Former, FEAST 不需要框，直接预测全局的 N 个 mask + clas">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-04-28T08:14:15.000Z">
+<meta property="article:modified_time" content="2026-10-10T08:23:35.116Z">
+<meta property="article:author" content="Schwertlilien">
+<meta property="article:tag" content="食品计算">
+<meta name="twitter:card" content="summary"><title>开放词汇下的组合分割 - Schwertlilien - -----personal blog-----</title><link rel="shortcut icon" href="/img/site-icon.png"><link rel="stylesheet" href="/css/style.css?v=reading-stats-1" id="dm-light"/>
+<link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+<script src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" async></script>
+<meta name="generator" content="Hexo 7.3.0"></head><body><header><div class="top-nav" ondblclick="scrollToTop()"><div class="nav-info"><div class="nav-icon"><img id="nav-icon" src="/img/site-icon.png"/></div><div class="nav-title"><a id="nav-title" href="/" title="主页">Schwertlilien</a></div></div><div class="nav-ribbon"><div class="top-menu-expanded"><a class="top-menu-item" href="/archives"><span>归档</span></a><a class="top-menu-item" href="/categories"><span>分类</span></a><a class="top-menu-item" href="/tags"><span>标签</span></a><a class="top-menu-item" href="/popular/"><span>热门</span></a><a class="top-menu-item" href="/about"><span>关于</span></a></div><div class="top-search" onclick="toggleSearchWindow()"><div id="top-search-btn" title="搜索"><i class="icon fa-solid fa-magnifying-glass"></i><span>搜索</span></div></div><div id="top-menu-btn" onclick="openTopMenu()" title="打开菜单"><i class="fa-solid fa-bars fa-lg"></i></div></div></div></header><div id="top-menu-hidden"><div class="menu-hidden-content"><div class="menu-hidden-nav"><a class="menu-hidden-item" href="/archives"><i class="fa-solid fa-box-archive fa-sm"></i><span>归档</span></a><a class="menu-hidden-item" href="/categories"><i class="fa-regular fa-folder-open fa-sm"></i><span>分类</span></a><a class="menu-hidden-item" href="/tags"><i class="fa-solid fa-tags fa-sm"></i><span>标签</span></a><a class="menu-hidden-item" href="/popular/"><i class="fa-solid fa-paw fa-sm"></i><span>热门</span></a><a class="menu-hidden-item" href="/about"><i class="fa-solid fa-paw fa-sm"></i><span>关于</span></a></div></div><div class="menu-hidden-blank" onclick="closeTopMenu()"></div></div>
+<div class="blog-info"><div class="blog-pic"><img id="blog-pic" src="/img/site-icon.png"/></div><div class="blog-title"><i class="fa-solid fa-paw fa-2xs fa-rotate-by"></i><span>Schwertlilien</span><i class="fa-solid fa-paw fa-2xs fa-rotate-by"></i></div><div class="blog-desc">As a recoder: notes and ideas.</div></div><div class="main"><div class="main-content"><article class="post"><div class="post-title"><h1><i class="fa-solid fa-paw"></i>开放词汇下的组合分割</h1></div><div class="post-info"><div class="post-info-first-line"><div class="post-date"><i class="icon fa-regular fa-calendar-plus" title="发布日期"></i><time class="publish-time">2026-04-28</time><i class="icon fa-regular fa-calendar-check" title="更新日期"></i><time class="update-time">2026-10-10</time></div>
+<div class="post-categories"><i class="icon fa-regular fa-folder-open" title="分类"></i><a class="post-category" href="/categories/%E5%B7%A5%E4%BD%9C/">工作</a></div>
+<div class="post-tags"><i class="icon fa-solid fa-tags" title="标签"></i><a class="post-tag" href="/tags/%E9%A3%9F%E5%93%81%E8%AE%A1%E7%AE%97/">食品计算</a></div></div><div class="post-info-second-line"><div class="post-copyright"><i class="icon fa-brands fa-creative-commons" title="版权声明"></i><span>版权声明: </span><a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans" title="CC BY-NC-ND 4.0">署名-非商业性使用-禁止演绎 4.0</a></div>
+<div class="post-word-count"><i class="icon fa-solid fa-pen-to-square"></i><span>全文约0.7K字</span></div><div class="pageview-post article-views-live" data-url="https://schwertlin.github.io/2026/04/28/2026-4-24/" data-api="https://bsz.iirose.cn/api"><i class="icon fa-regular fa-eye"></i><span>阅读量：</span><span class="article-views-value">0</span><span class="article-views-status" role="status" aria-live="polite"></span><noscript>（需要启用 JavaScript 才能更新）</noscript></div></div></div><div class="post-content"><h3 id="1-1-现有框架的分析"><a href="#1-1-现有框架的分析" class="headerlink" title="1.1 现有框架的分析"></a>1.1 现有框架的分析</h3><div class="table-container">
+<table>
+<thead>
+<tr>
+<th style="text-align:left">框架类型</th>
+<th style="text-align:left">代表工作</th>
+<th style="text-align:left">菜品的适配性</th>
+<th style="text-align:left">不足</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>框检测 + 分割</strong></td>
+<td style="text-align:left">Mask R-CNN</td>
+<td style="text-align:left">预设“物体是独立可框选的”，但菜品经常堆叠、共用容器、无清晰边界。框很难精确框住一道菜而不包含相邻菜品。</td>
+<td style="text-align:left">对重叠严重、边界模糊的菜品，框检测本身就会失败。</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>查询式分割（你目前的路线）</strong></td>
+<td style="text-align:left">Mask2Former, FEAST</td>
+<td style="text-align:left">不需要框，直接预测全局的 N 个 mask + class。理论上可以处理任意形状和重叠。</td>
+<td style="text-align:left">查询机制假设 N 个物体是独立的实例，但菜品间可能有“共享酱汁区域”，边界存在语义歧义。</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>基于 SAM 的提示分割</strong></td>
+<td style="text-align:left">SAM, FoodSAM</td>
+<td style="text-align:left">需要给定提示点/框。不解决自动识别问题，仅解决分割精度。</td>
+<td style="text-align:left">自动化的提示生成仍然依赖检测器，回到上一类问题。</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>单阶段语义分割 + 后处理</strong></td>
+<td style="text-align:left">DeepLabV3+, SegFormer</td>
+<td style="text-align:left">仅给出语义区域，无法区分同一类别的不同盘/碗。</td>
+<td style="text-align:left">不适合实例级结算。</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>混合方案：边界感知的全局实例分割</strong></td>
+<td style="text-align:left">如 BoundaryFormer, Mask2Former 的边界增强版</td>
+<td style="text-align:left">也许更适合。</td>
+<td style="text-align:left">尚无食品特化版本。</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>我的判断</strong>：查询式分割框架（你已经在用的 Mask2Former/FEAST）是目前<strong>结构上最合理</strong>的，因为：</p>
+<ul>
+<li>它天然处理无定形、重叠的物体；</li>
+<li>可以输出可变数量的实例；</li>
+<li>可嵌入多种先验。</li>
+</ul>
+<p>但需要改进的地方是：传统查询假设物体是“独立实体”，而菜品是“共享酱汁、互相浸润的混合体”。因此，你应该在 <strong>mask 预测</strong> 层面引入“软边界”或“重叠区域的不确定性建模”，例如允许 mask 在重叠区域有概率性归属，而不是强制非此即彼的硬分割。这和你之前 MDP 中的随机性探索一脉相承，可以进一步把 mask 本身的输出也建模成分布。</p>
+<p><strong>结论</strong>：保持查询式框架，但需要增加针对“共享区域”的结构改进（如混合 mask、重叠衰减损失）。</p>
+<h1 id="sss"><a href="#sss" class="headerlink" title="sss"></a>sss</h1><p>通用的分割器+识别器？</p>
+<p><strong>你要做的是一个「通用的菜品分割器」+「可配置的菜品识别器」。</strong></p>
+<ul>
+<li><strong>分割器</strong>（你的模型主体）：负责把餐盘里每一道菜的区域精确地切出来，输出一个“特征码”。</li>
+<li><strong>识别器</strong>（利用外部知识和大模型）：负责根据这个“特征码”，去一个<em>随时可以更新</em>的菜品知识库里匹配，找到这道菜叫什么。</li>
+</ul>
+<p>关键在于：<strong>分割器不再直接输出“这是番茄炒蛋”，而是输出“这是一道包含鸡蛋、番茄、炒制、红色为主、有汤汁的菜”。</strong> 然后，拿着这个描述，去问大模型或检索数据库：“我们餐厅里有哪道菜符合这个描述？”</p>
+</div><div class="post-end"><div class="post-prev"><a href="/2026/04/30/2026-4-30/" title="上一篇文章"><i class="fa-solid fa-chevron-left fa-lg"></i></a></div><div class="post-next"><a href="/2026/04/17/2026-4-17-DeepseekMoE/" title="下一篇文章"><i class="fa-solid fa-chevron-right fa-lg"></i></a></div></div></article><div class="comment" id="comment"><script src="https://giscus.app/client.js" data-repo="SchwertLin/SwertLin_Blog_Comment" data-repo-id="R_kgDONXjrCQ" data-category="Announcements" data-category-id="DIC_kwDONXjrCc4Cky9X" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="zh-CN" crossorigin="anonymous" async="async"></script></div><div id="post-toc"><aside class="toc-aside"><div class="toc-title"><span><i class="fa-solid fa-paw"></i>目录</span></div><div class="toc-container" id="toc-body"><ol class="toc-content"><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#1-1-%E7%8E%B0%E6%9C%89%E6%A1%86%E6%9E%B6%E7%9A%84%E5%88%86%E6%9E%90"><span class="toc-content-number">1.</span> <span class="toc-content-text">1.1 现有框架的分析</span></a></li></ol></li></ol></li><li class="toc-content-item toc-content-level-1"><a class="toc-content-link" href="#sss"><span class="toc-content-number"></span> <span class="toc-content-text">sss</span></a></div></aside><div class="toc-blank" onclick="tocToggle()"></div></div><script type="text/x-mathjax-config">MathJax.Hub.Config({
+  tex2jax: {
+    inlineMath: [ ['$','$'], ["\\(","\\)"]  ],
+    displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+    processEscapes: true,
+    skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+  }
+});
+MathJax.Hub.Queue(function() {
+  var all = MathJax.Hub.getAllJax(), i;
+  for(i=0; i < all.length; i += 1) {
+    all[i].SourceElement().parentNode.className += ' has-jax';
+  }
+});
+</script><script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.8/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async="async"></script></div></div><div id="tool-bar"><div id="tool-bar-main"><div id="tool-toggle" onclick="toolToggle()" title="设置"><i class="fa-solid fa-gear"></i></div><div id="toc-toggle" onclick="tocToggle()" title="目录"><i class="fa-solid fa-list-ul"></i></div><div id="go-to-comment" onclick="gotoComment()" title="评论"><i class="fa-regular fa-message fa-flip-horizontal"></i></div><div id="back-to-top" onclick="scrollToTop()" title="返回顶部"><i class="fa-solid fa-chevron-up"></i></div></div><div id="tool-bar-more" style="display: none;"><div id="darkmode-switch" onclick="darkmodeSwitch()" title="深色模式"><i class="fa-solid fa-circle-half-stroke"></i></div><div id="font-size-increase" onclick="fontSizeIncrease()" title="放大字体"><i class="fa-solid fa-plus"></i></div><div id="font-size-decrease" onclick="fontSizeDecrease()" title="缩小字体"><i class="fa-solid fa-minus"></i></div></div></div><div id="search-panel"><div class="search-container"><div class="search-head"><div class="search-title"><span><i class="fa-solid fa-paw"></i>搜索</span></div><div class="search-close-btn" onclick="toggleSearchWindow()"><i class="fa-regular fa-circle-xmark"></i></div></div><div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input id="search-input" type="text" placeholder="请输入需要搜索的内容……" value=""/></div><div class="search-body"><div id="search-count">匹配结果数: </div><div id="search-result"></div><div id="search-result-empty">未搜索到匹配的文章。</div></div></div></div><footer><div class="footer-content"><div class="copyright-info"><i class="fa-regular fa-copyright fa-xs"></i><span>2022 - 2026 </span><a href="/about">Schwertlilien</a><i class="fa-solid fa-cat fa-sm"></i><span>Powered by </span><a href="https://hexo.io/" target="_blank">Hexo</a><span> &amp; </span><a href="https://github.com/chanwj/hexo-theme-meow" target="_blank" title="v2.1.0">Theme Meow</a></div><div class="pageview-site"><span id="busuanzi_container_site_pv">总访问量 : <span id="busuanzi_value_site_pv"><i class="fa-solid fa-spinner"></i></span></span><span id="busuanzi_container_site_uv">总访客数 : <span id="busuanzi_value_site_uv"><i class="fa-solid fa-spinner"></i></span></span></div></div></footer>
+<script>const GLOBAL_CONFIG = {
+  comment: { theme: 'preferred_color_scheme'}
+}
+</script>
+<script src="/js/third-party/darkmode.js"></script>
+<script>var options = {
+  dark: '/css/darkmode.css',
+  startAt: '24:00',
+  endAt: '06:00',
+  checkSystemScheme: 'false',
+  saveOnToggle: 'true'
+};
+var darkMode = new DarkMode(options);
+// change comment theme synchronously 同步修改评论区主题
+if (darkMode.getMode() == "dark" && (true || true)) {
+  if (document.getElementById('comment')) {
+    document.getElementById('comment').getElementsByTagName('script')[0].setAttribute('data-theme', 'noborder_dark');
+  }
+}
+</script><script>if (localStorage.getItem('font-size')) {
+  document.querySelector('.post-content').style.fontSize = localStorage.getItem('font-size') + 'px';
+}
+</script>
+<script src="/js/theme/tool-bar.js"></script>
+
+
+<script src="/js/theme/menu.js"></script>
+<script src="/js/theme/article-views.js" defer="defer"></script>
+<script src="/js/third-party/clipboard.min.js"></script>
+
+
+<script src="/js/theme/copy.js"></script>
+<script>copyCode();
+</script>
+<script src="/js/jquery-3.7.1.min.js"></script>
+
+
+<script src="/js/theme/search.js"></script>
+<script>searchFunc('/search.xml', 'search-input', 'search-result');
+</script></body></html>

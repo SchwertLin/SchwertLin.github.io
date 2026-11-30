@@ -1,0 +1,672 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="author" content="Schwertlilien"/><meta name="keyword"/><meta name="description" content="rebuttal整篇 rebuttal 的总基调是：  感谢评审认可 DishSeg24k 的 benchmark 价值。 承认当前证据更稳定地支持 MoE decoder，而不是把 RL 作为主要增益来源。 重新强调 FEAST 的贡献是： 面向 dish-level dense segmentation 的 decoder 设计； 用 MoE specialization 处理 overlap">
+<meta property="og:type" content="article">
+<meta property="og:title" content="MMrebuttal">
+<meta property="og:url" content="https://schwertlin.github.io/2026/06/04/2026-6-4/index.html">
+<meta property="og:site_name" content="Schwertlilien">
+<meta property="og:description" content="rebuttal整篇 rebuttal 的总基调是：  感谢评审认可 DishSeg24k 的 benchmark 价值。 承认当前证据更稳定地支持 MoE decoder，而不是把 RL 作为主要增益来源。 重新强调 FEAST 的贡献是： 面向 dish-level dense segmentation 的 decoder 设计； 用 MoE specialization 处理 overlap">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-06-04T05:21:21.000Z">
+<meta property="article:modified_time" content="2026-10-10T08:25:07.169Z">
+<meta property="article:author" content="Schwertlilien">
+<meta property="article:tag" content="食品计算">
+<meta name="twitter:card" content="summary"><title>MMrebuttal - Schwertlilien - -----personal blog-----</title><link rel="shortcut icon" href="/img/site-icon.png"><link rel="stylesheet" href="/css/style.css?v=reading-stats-1" id="dm-light"/>
+<link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+<script src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" async></script>
+<meta name="generator" content="Hexo 7.3.0"></head><body><header><div class="top-nav" ondblclick="scrollToTop()"><div class="nav-info"><div class="nav-icon"><img id="nav-icon" src="/img/site-icon.png"/></div><div class="nav-title"><a id="nav-title" href="/" title="主页">Schwertlilien</a></div></div><div class="nav-ribbon"><div class="top-menu-expanded"><a class="top-menu-item" href="/archives"><span>归档</span></a><a class="top-menu-item" href="/categories"><span>分类</span></a><a class="top-menu-item" href="/tags"><span>标签</span></a><a class="top-menu-item" href="/popular/"><span>热门</span></a><a class="top-menu-item" href="/about"><span>关于</span></a></div><div class="top-search" onclick="toggleSearchWindow()"><div id="top-search-btn" title="搜索"><i class="icon fa-solid fa-magnifying-glass"></i><span>搜索</span></div></div><div id="top-menu-btn" onclick="openTopMenu()" title="打开菜单"><i class="fa-solid fa-bars fa-lg"></i></div></div></div></header><div id="top-menu-hidden"><div class="menu-hidden-content"><div class="menu-hidden-nav"><a class="menu-hidden-item" href="/archives"><i class="fa-solid fa-box-archive fa-sm"></i><span>归档</span></a><a class="menu-hidden-item" href="/categories"><i class="fa-regular fa-folder-open fa-sm"></i><span>分类</span></a><a class="menu-hidden-item" href="/tags"><i class="fa-solid fa-tags fa-sm"></i><span>标签</span></a><a class="menu-hidden-item" href="/popular/"><i class="fa-solid fa-paw fa-sm"></i><span>热门</span></a><a class="menu-hidden-item" href="/about"><i class="fa-solid fa-paw fa-sm"></i><span>关于</span></a></div></div><div class="menu-hidden-blank" onclick="closeTopMenu()"></div></div>
+<div class="blog-info"><div class="blog-pic"><img id="blog-pic" src="/img/site-icon.png"/></div><div class="blog-title"><i class="fa-solid fa-paw fa-2xs fa-rotate-by"></i><span>Schwertlilien</span><i class="fa-solid fa-paw fa-2xs fa-rotate-by"></i></div><div class="blog-desc">As a recoder: notes and ideas.</div></div><div class="main"><div class="main-content"><article class="post"><div class="post-title"><h1><i class="fa-solid fa-paw"></i>MMrebuttal</h1></div><div class="post-info"><div class="post-info-first-line"><div class="post-date"><i class="icon fa-regular fa-calendar-plus" title="发布日期"></i><time class="publish-time">2026-06-04</time><i class="icon fa-regular fa-calendar-check" title="更新日期"></i><time class="update-time">2026-10-10</time></div>
+<div class="post-categories"><i class="icon fa-regular fa-folder-open" title="分类"></i><a class="post-category" href="/categories/%E5%B7%A5%E4%BD%9C/">工作</a></div>
+<div class="post-tags"><i class="icon fa-solid fa-tags" title="标签"></i><a class="post-tag" href="/tags/%E9%A3%9F%E5%93%81%E8%AE%A1%E7%AE%97/">食品计算</a></div></div><div class="post-info-second-line"><div class="post-copyright"><i class="icon fa-brands fa-creative-commons" title="版权声明"></i><span>版权声明: </span><a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans" title="CC BY-NC-ND 4.0">署名-非商业性使用-禁止演绎 4.0</a></div>
+<div class="post-word-count"><i class="icon fa-solid fa-pen-to-square"></i><span>全文约9.2K字</span></div><div class="pageview-post article-views-live" data-url="https://schwertlin.github.io/2026/06/04/2026-6-4/" data-api="https://bsz.iirose.cn/api"><i class="icon fa-regular fa-eye"></i><span>阅读量：</span><span class="article-views-value">0</span><span class="article-views-status" role="status" aria-live="polite"></span><noscript>（需要启用 JavaScript 才能更新）</noscript></div></div></div><div class="post-content"><h1 id="rebuttal"><a href="#rebuttal" class="headerlink" title="rebuttal"></a>rebuttal</h1><p>整篇 rebuttal 的总基调是：</p>
+<ul>
+<li>感谢评审认可 DishSeg24k 的 benchmark 价值。</li>
+<li>承认当前证据更稳定地支持 MoE decoder，而不是把 RL 作为主要增益来源。</li>
+<li>重新强调 FEAST 的贡献是：<ul>
+<li>面向 dish-level dense segmentation 的 decoder 设计；</li>
+<li>用 MoE specialization 处理 overlap / ambiguity / long-tail；</li>
+<li>用 stochastic refinement 作为辅助扩展，而不是 headline source of gain。</li>
+</ul>
+</li>
+<li>补充 challenge-specific analysis、complexity/fairness analysis、dataset validation/statistics。</li>
+<li>修正过强表述、表格不一致和 dataset scope 过宽的问题。</li>
+</ul>
+<h2 id="总体回复"><a href="#总体回复" class="headerlink" title="总体回复"></a>总体回复</h2><p>先放一个全局段，统一回应四位评审的共同疑问：</p>
+<ul>
+<li>感谢对 DishSeg24k 的认可</li>
+<li>同意当前 MoE 证据强于 RL</li>
+<li>将下调 RL 作为主要性能来源的表述</li>
+<li>将补充：<ul>
+<li>challenge-specific evaluation</li>
+<li>expert/routing analysis</li>
+<li>complexity/fairness analysis</li>
+<li>dataset validation/provenance details</li>
+</ul>
+</li>
+<li>会修正文稿中的 scope 和 presentation 问题</li>
+</ul>
+<h1 id="菜单引导的开放词汇属性推理分割研究"><a href="#菜单引导的开放词汇属性推理分割研究" class="headerlink" title="菜单引导的开放词汇属性推理分割研究"></a>菜单引导的开放词汇属性推理分割研究</h1><hr>
+<h2 id="一、课题精准定义与细化"><a href="#一、课题精准定义与细化" class="headerlink" title="一、课题精准定义与细化"></a>一、课题精准定义与细化</h2><h3 id="1-1-课题题目（定稿建议）"><a href="#1-1-课题题目（定稿建议）" class="headerlink" title="1.1 课题题目（定稿建议）"></a>1.1 课题题目（定稿建议）</h3><p><strong>中文题目：</strong> 面向跨餐厅泛化的菜单引导属性推理分割方法研究</p>
+<p><strong>英文题目：</strong> Menu-Guided Attribute Reasoning Segmentation for Cross-Restaurant Dish Generalization</p>
+<p><strong>备选题目方案：</strong></p>
+<ul>
+<li>方案B：基于属性解耦与菜单推理的开放场景菜品语义分割</li>
+<li>方案C：从属性到菜品：面向智能结算的可泛化菜品分割与推理框架</li>
+</ul>
+<h3 id="1-2-核心研究对象"><a href="#1-2-核心研究对象" class="headerlink" title="1.2 核心研究对象"></a>1.2 核心研究对象</h3><p>本研究的核心对象是<strong>餐厅场景下菜品图像的跨域泛化识别与分割问题</strong>。具体而言，研究对象包含三个层面：</p>
+<p><strong>视觉层面：</strong> 菜品图像中食材区域的像素级分割与属性（食材种类、烹饪方式、形态特征）的联合预测。</p>
+<p><strong>语义层面：</strong> 食材属性信息与菜单文本之间的语义桥接——即如何将视觉感知到的”属性描述”映射到特定餐厅菜单中的”菜品名称”。</p>
+<p><strong>系统层面：</strong> 面向实际智能结算场景的端到端可部署流程——从托盘图像输入到菜单项输出的完整推理链路。</p>
+<h3 id="1-3-核心解决的真实痛点"><a href="#1-3-核心解决的真实痛点" class="headerlink" title="1.3 核心解决的真实痛点"></a>1.3 核心解决的真实痛点</h3><p><strong>痛点一：封闭词汇分割的跨餐厅失效。</strong> 现有菜品分割方法（包括基于DishSeg24k的第一个工作）采用封闭词汇（closed-vocabulary）设定，模型只能识别训练集中出现过的菜品类别。当部署到新餐厅时，面对全新的菜品组合、地方特色菜、创意菜等，模型完全无法识别，导致智能结算系统无法跨店复用。</p>
+<p><strong>痛点二：菜品类别名称的非标准化与高歧义性。</strong> 不同餐厅对同一道菜可能有完全不同的命名（如”宫保鸡丁”vs”宫爆鸡丁”vs”辣子鸡丁”），且菜品名称往往是品牌化、地域化的简称，无法直接用于视觉-文本对齐。</p>
+<p><strong>痛点三：现有开放词汇分割方法在食品域的局限。</strong> 通用开放词汇分割（如OVSeg、SAN、CAT-Seg）依赖CLIP等预训练模型的文本-图像对齐能力，但食品领域存在极高的类内差异（同一食材不同烹饪方式外观差异巨大），通用VLM难以捕捉”清蒸鲈鱼”与”红烧鲈鱼”的细粒度差异。</p>
+<h3 id="1-4-研究边界界定"><a href="#1-4-研究边界界定" class="headerlink" title="1.4 研究边界界定"></a>1.4 研究边界界定</h3><p><strong>本研究做什么：</strong></p>
+<ul>
+<li>设计属性级分割模型：输出食材、烹饪方式等属性标签而非菜品类别标签</li>
+<li>构建属性-菜单推理模块：利用LLM将属性描述与任意餐厅菜单进行匹配</li>
+<li>验证跨餐厅泛化能力：在未见过的餐厅菜品上评估识别准确率</li>
+<li>利用DishSeg24k数据集中已有的食材与烹饪标注信息</li>
+</ul>
+<p><strong>本研究不做什么：</strong></p>
+<ul>
+<li>不重新构建新的大规模食品数据集（复用并扩展DishSeg24k标注）</li>
+<li>不研究菜品体积估计、营养分析等下游任务</li>
+<li>不涉及3D重建、深度估计等几何信息</li>
+<li>不研究菜品推荐系统、点餐系统等交互层面</li>
+<li>不涉及实时嵌入式部署的硬件优化（聚焦算法层面）</li>
+</ul>
+<h3 id="1-5-任务定义（形式化）"><a href="#1-5-任务定义（形式化）" class="headerlink" title="1.5 任务定义（形式化）"></a>1.5 任务定义（形式化）</h3><p>本研究定义一个新的任务：<strong>菜单引导的属性推理分割（Menu-Guided Attribute Reasoning Segmentation, MARS）</strong></p>
+<p><strong>形式化定义：</strong></p>
+<ul>
+<li>输入：一张菜品图像 I，一份目标餐厅菜单 M = {m₁, m₂, …, mₖ}</li>
+<li>中间表示：属性分割图 A = {(rᵢ, aᵢ)}，其中 rᵢ 为像素级区域，aᵢ 为该区域的属性描述（食材类型、烹饪方式、形态特征等）</li>
+<li>输出：菜品识别结果 D = {(rⱼ, dⱼ, cⱼ)}，其中 dⱼ ∈ M 为菜单匹配项，cⱼ 为置信度</li>
+</ul>
+<p><strong>与现有任务范式的区别：</strong></p>
+<ul>
+<li>不同于传统语义分割（closed-vocabulary, 固定类别集）</li>
+<li>不同于开放词汇分割（open-vocabulary, 需要提供候选类别名）</li>
+<li>不同于零样本分割（zero-shot, 依赖语义嵌入空间迁移）</li>
+<li>本任务的独特性在于：<strong>属性级中间表示 + 菜单约束推理</strong>，是一种”属性驱动、菜单引导”的新范式</li>
+</ul>
+<hr>
+<h2 id="二、研究价值与创新价值深挖"><a href="#二、研究价值与创新价值深挖" class="headerlink" title="二、研究价值与创新价值深挖"></a>二、研究价值与创新价值深挖</h2><h3 id="2-1-理论价值"><a href="#2-1-理论价值" class="headerlink" title="2.1 理论价值"></a>2.1 理论价值</h3><p><strong>补充空白一：食品域的属性级开放词汇分割理论。</strong> 现有开放词汇分割研究（AttrSeg, NeurIPS 2023）虽然提出了属性解耦-聚合框架，但仅在通用物体数据集上验证，未涉及食品领域。食品领域的属性（食材×烹饪方式×形态）构成独特的组合空间，其属性交互关系远比通用物体复杂。本研究将属性解耦理论拓展到食品域，探索食品属性的组合泛化规律。</p>
+<p><strong>补充空白二：视觉属性推理与外部知识（菜单）的推理桥接机制。</strong> 现有研究中，分割模型与下游识别之间的连接通常是直接的类别映射。本研究引入”属性→推理→菜单匹配”的间接路径，在理论上探索了一种新的视觉理解范式：模型不直接回答”这是什么菜”，而是回答”这里有什么食材、用了什么烹饪方式”，再结合外部知识进行推理。这种范式的理论意义在于解耦了”视觉感知”与”语义推理”，提升了系统的可解释性和可迁移性。</p>
+<p><strong>完善缺陷：</strong> 现有食品组合零样本识别（Compositional Zero-Shot Food Recognition, SalientFusion, ICANN 2025）停留在图像级分类，缺乏像素级分割支撑，本研究将组合零样本的思想从分类拓展到分割级别。</p>
+<h3 id="2-2-应用价值"><a href="#2-2-应用价值" class="headerlink" title="2.2 应用价值"></a>2.2 应用价值</h3><p><strong>场景一：智能餐厅结算系统的跨店部署。</strong> 当前AI结算设备（如Telpo C50等）需要为每家餐厅单独采集数据、训练模型，部署成本高昂。本研究实现”一次训练、多店部署”——只需输入新餐厅的菜单，即可自动适配识别，极大降低部署边际成本。</p>
+<p><strong>场景二：团餐/食堂场景的菜品更新适应。</strong> 食堂菜品每日更换，传统方法需频繁更新模型。属性级分割天然适应菜品变化——食材和烹饪方式的组合变化远小于菜品名称的变化。</p>
+<p><strong>场景三：为食品营养分析提供可泛化的底层感知能力。</strong> 属性级输出（食材类型、烹饪方式）天然与营养估算、健康饮食分析对接，比菜品名称更具信息密度。</p>
+<h3 id="2-3-创新点提炼"><a href="#2-3-创新点提炼" class="headerlink" title="2.3 创新点提炼"></a>2.3 创新点提炼</h3><p><strong>创新点一（应用创新 + 方法创新）：提出菜单引导的属性推理分割（MARS）新任务范式。</strong> 首次将”属性级分割”与”菜单约束推理”结合，定义了清晰的输入输出规范和评价体系，为食品视觉感知提供了新的问题框架。区别于OVFoodSeg的image-informed text embedding和SalientFusion的图像级分类，本方法在像素级分割的基础上引入外部知识推理，形成”感知-推理-匹配”三阶段管道。</p>
+<p><strong>创新点二（方法创新）：设计食材-烹饪属性解耦分割网络。</strong> 在分割模型的输出端，将传统的”菜品类别预测头”替换为”属性预测头”，包含食材类型、烹饪方式、食材形态等多个属性维度。通过多标签属性预测替代单标签类别预测，实现从封闭类别空间到开放属性空间的转变。可选地引入食材-烹饪文本先验（来自食谱库或LLM生成的文本描述）来增强属性特征的区分能力。</p>
+<p><strong>创新点三（组合创新）：基于LLM的属性-菜单语义推理模块。</strong> 将视觉模型输出的属性描述（如”主要食材：鸡肉、花生；烹饪方式：爆炒；辅助特征：干辣椒、花椒”）输入LLM，结合目标餐厅菜单进行语义推理，输出最匹配的菜品名称及置信度。这一模块利用LLM的世界知识（烹饪常识、菜品构成知识）弥补视觉模型的知识不足，同时通过菜单约束缩小搜索空间，提高匹配准确率。</p>
+<hr>
+<h2 id="三、国内外文献全景调研与综述梳理"><a href="#三、国内外文献全景调研与综述梳理" class="headerlink" title="三、国内外文献全景调研与综述梳理"></a>三、国内外文献全景调研与综述梳理</h2><h3 id="3-1-国外研究现状"><a href="#3-1-国外研究现状" class="headerlink" title="3.1 国外研究现状"></a>3.1 国外研究现状</h3><p><strong>3.1.1 开放词汇语义分割（Open-Vocabulary Semantic Segmentation, OVSS）</strong></p>
+<p>OVSS是本研究的核心技术底座。该领域的发展可分为三个阶段：</p>
+<p>早期方法（2022-2023）以MaskCLIP、ZSSeg为代表，通过修改CLIP的注意力机制实现密集预测，但受限于CLIP低分辨率特征，分割精度有限。中期方法（2023-2024）包括SAN、CAT-Seg、SED等，引入掩码自适应、代价聚合等技术显著提升性能，CAT-Seg（CVPR 2024）通过代价聚合实现高效的开放词汇分割。近期前沿（2024-2025）包括：Dual Semantic Guidance（CVPR 2025）提出视觉和文本双重语义引导；Vocabulary-Free Semantic Segmentation（2025）彻底消除预定义词汇表的依赖，利用VLM自动生成类别名称；PEARL（2025）利用几何信息与语义对齐实现无训练开放词汇分割。</p>
+<p><strong>关键发现：</strong> AttrSeg（NeurIPS 2023）是与本研究最直接相关的工作——它提出将类别名称解耦为属性描述，通过属性分解-聚合框架实现开放词汇分割。但AttrSeg面向通用物体，未针对食品域的特殊属性结构（食材×烹饪方式）进行设计，也未涉及外部菜单知识的引入。</p>
+<p><strong>3.1.2 食品图像分割</strong></p>
+<p>大规模基准方面，FoodSeg103（ACM MM 2021）建立了103类食材的语义分割基准。OVFoodSeg（CVPR 2024）首次将开放词汇设定引入食品分割，通过FoodLearner和Image-Informed Text Encoder增强文本嵌入，在FoodSeg103上提升mIoU 4.9%。FoodSAM（IEEE TMM 2023）探索SAM在食品分割中的零样本能力，实现实例、全景和可提示分割。IngredSAM（2024）基于单张提示图像实现开放世界食材分割。</p>
+<p><strong>研究共识：</strong> 食品分割的核心挑战在于高类内差异——同一食材经不同烹饪处理后外观差异极大（如煮蛋vs炒蛋）。现有方法普遍认为，纯视觉特征不足以区分细粒度食品类别，需要引入多模态信息。</p>
+<p><strong>3.1.3 零样本/组合零样本食品识别</strong></p>
+<p>SalientFusion（ICANN 2025）提出了Compositional Zero-Shot Food Recognition（CZSFR）任务，将”烹饪方式”和”食材”分别对应组合零样本学习中的”属性”和”对象”。该工作构建了CZSFood-90和CZSFood-164两个基准，揭示了食品域组合泛化的三大挑战：背景冗余、主食-配菜角色混淆、单属性语义偏差。</p>
+<p>ZSFDet（2024）针对零样本食品检测，利用知识图谱编码食材-烹饪关联，通过扩散模型合成细粒度特征。FOWA数据集提供了丰富的属性标注。</p>
+<p><strong>3.1.4 LLM在食品计算中的应用</strong></p>
+<p>FoodSky（Patterns, 2025）建立食品领域专用LLM，具备食品感知和推理能力。LLaVA-Chef（CIKM 2024）是面向食谱生成的多模态LLM。LLM-Generated Semantic Co-occurrences（CAIP 2025）利用LLM生成食材共现矩阵，替代传统统计矩阵，提升多标签食品识别的泛化能力。Multi-task visual food recognition via ontology + LLM（JVCI 2025）利用LLM构建食品本体，整合到多任务学习框架中。</p>
+<h3 id="3-2-国内研究现状"><a href="#3-2-国内研究现状" class="headerlink" title="3.2 国内研究现状"></a>3.2 国内研究现状</h3><p>国内在菜品识别和智能结算领域有大量应用驱动的研究。混合菜品识别（Mixed Dish Recognition）方面，相关工作利用上下文关系网络编码菜品间隐式和显式关系，并引入域自适应网络对齐不同食堂间的特征分布。菜品检测方面，YOLO系列在食堂托盘菜品定位上有广泛应用，部分工作结合多标签网络提升被遮挡菜品的识别能力。</p>
+<p><strong>核心短板：</strong> 国内研究以工程导向为主，缺乏对跨域泛化问题的系统性理论研究；多数方法仍采用封闭词汇设定，无法应对新餐厅的开放场景。</p>
+<h3 id="3-3-现存争议与未解决问题"><a href="#3-3-现存争议与未解决问题" class="headerlink" title="3.3 现存争议与未解决问题"></a>3.3 现存争议与未解决问题</h3><p><strong>争议一：属性级表示vs类别级表示，哪种更有利于泛化？</strong> AttrSeg等工作表明属性分解有助于通用物体的开放词汇分割，但在食品域，属性组合空间的复杂性（如”清蒸”+”鲈鱼”=”清蒸鲈鱼”，但”红烧”+”鲈鱼”的视觉差异远大于”红烧”+”排骨”）是否会引入新的混淆，尚无定论。</p>
+<p><strong>争议二：LLM的食品推理能力是否足以支撑菜单匹配？</strong> LLM具备丰富的烹饪常识，但其推理是否可靠、是否会产生幻觉（hallucination）尚需验证。特别是面对地方特色菜、创意菜等LLM训练数据中可能缺乏的菜品，推理准确性存疑。</p>
+<p><strong>争议三：引入文本信息的图文对齐成本。</strong> 在分割模型中引入食材/烹饪方式的文本信息可以增强属性辨识，但CLIP风格的图文对齐在食品域的有效性存疑——食品域的图文对存在”多对多”映射问题（一种外观对应多种菜名，一个菜名对应多种外观）。</p>
+<h3 id="3-4-核心参考文献方向（后续需精读）"><a href="#3-4-核心参考文献方向（后续需精读）" class="headerlink" title="3.4 核心参考文献方向（后续需精读）"></a>3.4 核心参考文献方向（后续需精读）</h3><p><strong>第一梯队（直接相关，必读）：</strong></p>
+<ul>
+<li>AttrSeg (NeurIPS 2023) — 属性分解-聚合框架</li>
+<li>OVFoodSeg (CVPR 2024) — 开放词汇食品分割</li>
+<li>SalientFusion (ICANN 2025) — 组合零样本食品识别</li>
+<li>FoodSAM (IEEE TMM 2023) — SAM在食品分割中的应用</li>
+<li>ZSFDet/FOWA (2024) — 零样本食品检测+属性数据集</li>
+</ul>
+<p><strong>第二梯队（技术支撑，选读）：</strong></p>
+<ul>
+<li>CAT-Seg / SED / Dual Semantic Guidance — OVSS前沿方法</li>
+<li>Vocabulary-Free Semantic Segmentation (2025) — 无词汇表分割</li>
+<li>FoodSky (Patterns 2025) / LLaVA-Chef (CIKM 2024) — LLM食品推理</li>
+<li>Menu-Match / Modeling Restaurant Context — 菜单/餐厅上下文建模</li>
+<li>Co-occurrence constraint for food segmentation (2025) — 食材共现先验</li>
+</ul>
+<p><strong>第三梯队（方法论参考）：</strong></p>
+<ul>
+<li>CLIP / SAM / LLaVA — 基础模型</li>
+<li>Compositional Zero-Shot Learning (CZSL) 综述 — 组合泛化理论</li>
+<li>IngredSAM (2024) — 开放世界食材分割</li>
+</ul>
+<h3 id="3-5-本研究与现有研究的对比分析"><a href="#3-5-本研究与现有研究的对比分析" class="headerlink" title="3.5 本研究与现有研究的对比分析"></a>3.5 本研究与现有研究的对比分析</h3><div class="table-container">
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>OVFoodSeg</th>
+<th>AttrSeg</th>
+<th>SalientFusion</th>
+<th>本研究(MARS)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>任务级别</td>
+<td>像素级分割</td>
+<td>像素级分割</td>
+<td>图像级分类</td>
+<td>像素级分割+推理</td>
+</tr>
+<tr>
+<td>领域</td>
+<td>食品</td>
+<td>通用</td>
+<td>食品</td>
+<td>食品</td>
+</tr>
+<tr>
+<td>词汇设定</td>
+<td>开放词汇</td>
+<td>开放词汇</td>
+<td>零样本</td>
+<td>属性+菜单引导</td>
+</tr>
+<tr>
+<td>属性建模</td>
+<td>无</td>
+<td>通用属性</td>
+<td>烹饪×食材</td>
+<td>食材+烹饪+形态</td>
+</tr>
+<tr>
+<td>外部知识</td>
+<td>无</td>
+<td>LLM(生成属性)</td>
+<td>无</td>
+<td>LLM+菜单</td>
+</tr>
+<tr>
+<td>泛化机制</td>
+<td>Image-informed text</td>
+<td>属性聚合</td>
+<td>组合泛化</td>
+<td>属性解耦+推理</td>
+</tr>
+<tr>
+<td>跨域适配</td>
+<td>未涉及</td>
+<td>未涉及</td>
+<td>未涉及</td>
+<td>菜单约束适配</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>本研究的核心优势：</strong> 在像素级分割基础上，首次引入”属性解耦→LLM推理→菜单匹配”的三阶段管道，实现真正的跨餐厅零配置适配。既保留了分割的细粒度，又通过LLM推理弥合了视觉属性与菜品名称之间的语义鸿沟。</p>
+<hr>
+<h2 id="四、研究内容与研究框架完整搭建"><a href="#四、研究内容与研究框架完整搭建" class="headerlink" title="四、研究内容与研究框架完整搭建"></a>四、研究内容与研究框架完整搭建</h2><h3 id="4-1-核心研究内容（4个层层递进的模块）"><a href="#4-1-核心研究内容（4个层层递进的模块）" class="headerlink" title="4.1 核心研究内容（4个层层递进的模块）"></a>4.1 核心研究内容（4个层层递进的模块）</h3><p><strong>研究内容一：食品属性体系构建与DishSeg24k标注增强</strong></p>
+<p>核心问题：如何从DishSeg24k现有标注中系统性地提取和组织食材、烹饪方式等属性信息？</p>
+<p>研究目标：建立面向分割任务的食品属性本体（Food Attribute Ontology），包括食材类别层级（主食材/辅食材/调味料）、烹饪方式分类（炒/炖/蒸/烤/炸/煮/凉拌等）、食材形态特征（切丁/切片/整块/碎末等）。基于DishSeg24k已有标注，构建属性级像素标注；不足部分通过LLM辅助生成和人工校验补充。</p>
+<p><strong>研究内容二：属性解耦分割网络设计</strong></p>
+<p>核心问题：如何设计分割网络，使其输出属性级标签而非类别级标签，并有效利用文本先验增强属性辨识能力？</p>
+<p>研究目标：设计Attribute-Decoupled Segmentation Network (ADSNet)，在编码器端利用CLIP/DINOv2等视觉基础模型提取鲁棒视觉特征，在解码器端设计多头属性预测架构（食材头、烹饪方式头、形态头），可选地引入文本引导模块——利用食材/烹饪方式的文本描述增强视觉-语义对齐。关键技术挑战：处理属性间的依赖关系（如”红烧”通常伴随”酱色”视觉特征）以及属性的多标签预测。</p>
+<p><strong>研究内容三：LLM驱动的属性-菜单推理引擎</strong></p>
+<p>核心问题：如何将视觉模型输出的属性描述，通过LLM推理映射到目标餐厅菜单中的具体菜品？</p>
+<p>研究目标：设计Attribute-to-Menu Reasoning Engine (AMRE)。将ADSNet输出的属性分割结果结构化为自然语言描述（如”检测到区域1：主食材鸡肉，烹饪方式爆炒，辅助特征花生、干辣椒”），连同目标菜单输入LLM，通过提示工程和可选的少样本示例引导LLM进行推理匹配。研究LLM在不同提示策略下的推理准确性，探索是否需要针对食品域微调LLM或使用RAG增强。</p>
+<p><strong>研究内容四：端到端系统集成与跨餐厅泛化验证</strong></p>
+<p>核心问题：三阶段管道的端到端性能如何？跨餐厅泛化能力是否显著优于baseline？</p>
+<p>研究目标：集成ADSNet + AMRE，构建完整的MARS系统。设计跨餐厅泛化评估协议（按餐厅划分训练/测试集，模拟真实的跨店部署场景），在DishSeg24k及可能的扩展数据上进行全面实验。对比封闭词汇分割、开放词汇分割、直接LLM识别等baseline，验证MARS系统的优越性。</p>
+<h3 id="4-2-完整研究框架（逻辑链路）"><a href="#4-2-完整研究框架（逻辑链路）" class="headerlink" title="4.2 完整研究框架（逻辑链路）"></a>4.2 完整研究框架（逻辑链路）</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><span class="line">层级1: 数据与知识基础</span><br><span class="line">  ├── DishSeg24k数据集（已有）</span><br><span class="line">  ├── 食品属性本体构建</span><br><span class="line">  └── 属性级标注增强（LLM辅助 + 人工校验）</span><br><span class="line">      ↓</span><br><span class="line">层级2: 视觉感知层</span><br><span class="line">  ├── 视觉骨干网络（CLIP ViT / DINOv2）</span><br><span class="line">  ├── 属性解耦分割网络 ADSNet</span><br><span class="line">  │   ├── 食材预测头</span><br><span class="line">  │   ├── 烹饪方式预测头</span><br><span class="line">  │   └── 形态特征预测头</span><br><span class="line">  └── [可选] 文本引导增强模块</span><br><span class="line">      ↓</span><br><span class="line">层级3: 语义推理层</span><br><span class="line">  ├── 属性结构化描述生成</span><br><span class="line">  ├── LLM推理引擎 AMRE</span><br><span class="line">  │   ├── 提示模板设计</span><br><span class="line">  │   ├── 菜单输入接口</span><br><span class="line">  │   └── 匹配结果输出（菜品名+置信度）</span><br><span class="line">  └── [可选] RAG增强（食谱知识库检索）</span><br><span class="line">      ↓</span><br><span class="line">层级4: 系统验证层</span><br><span class="line">  ├── 跨餐厅泛化评估</span><br><span class="line">  ├── 消融实验（验证各模块贡献）</span><br><span class="line">  ├── 对比实验（vs baseline methods）</span><br><span class="line">  └── 应用场景演示（模拟智能结算）</span><br></pre></td></tr></table></figure>
+<p>每个层级的输出即为下一层级的输入，形成完整的数据-模型-推理-验证闭环。</p>
+<hr>
+<h2 id="五、全套可落地实验方案设计"><a href="#五、全套可落地实验方案设计" class="headerlink" title="五、全套可落地实验方案设计"></a>五、全套可落地实验方案设计</h2><h3 id="5-1-定量实验"><a href="#5-1-定量实验" class="headerlink" title="5.1 定量实验"></a>5.1 定量实验</h3><p><strong>实验5.1.1 属性分割性能评估</strong></p>
+<p>评价指标：per-attribute mIoU（每种属性的平均交并比）、per-attribute mDice、attribute-level Precision/Recall/F1、overall mIoU（跨所有属性的平均）。</p>
+<p>数据设置：在DishSeg24k上按7:1.5:1.5划分训练/验证/测试集（确保按菜品类别分层采样），在测试集上评估属性分割精度。</p>
+<p>量化维度：食材识别准确率、烹饪方式识别准确率、形态特征识别准确率，以及三者联合的综合得分。</p>
+<p><strong>实验5.1.2 跨餐厅泛化性能评估</strong></p>
+<p>评价指标：菜品识别Top-1/Top-3/Top-5准确率、菜品识别mAP、菜单匹配成功率（预测结果是否存在于菜单中）。</p>
+<p>数据设置：按”餐厅”维度划分数据——训练集使用餐厅A/B/C的菜品数据，测试集使用餐厅D/E（完全未见过的餐厅）的菜品数据。为测试集的每家餐厅准备对应的菜单。</p>
+<p><strong>实验5.1.3 端到端系统效率评估</strong></p>
+<p>评价指标：推理延迟（分割阶段 + LLM推理阶段，单位ms）、GPU显存占用、系统吞吐量（张/秒）。</p>
+<h3 id="5-2-定性实验"><a href="#5-2-定性实验" class="headerlink" title="5.2 定性实验"></a>5.2 定性实验</h3><p><strong>实验5.2.1 属性分割可视化分析</strong></p>
+<p>对比展示：输入图像 vs 属性分割热图（食材通道、烹饪方式通道、形态通道）vs ground truth。重点展示：高类内差异样例（同一食材不同烹饪方式）、多食材混合样例、视觉相似但属性不同的样例。</p>
+<p><strong>实验5.2.2 LLM推理过程可视化</strong></p>
+<p>展示LLM的输入（属性描述 + 菜单）→ 推理链路 → 输出（菜品匹配结果）。分析成功案例和失败案例，识别LLM推理的典型错误模式（如幻觉、过度推理、忽略菜单约束等）。</p>
+<p><strong>实验5.2.3 跨餐厅泛化案例对比</strong></p>
+<p>选取典型的成功泛化案例和泛化失败案例，逐一分析原因，形成定性结论。</p>
+<h3 id="5-3-对比实验"><a href="#5-3-对比实验" class="headerlink" title="5.3 对比实验"></a>5.3 对比实验</h3><div class="table-container">
+<table>
+<thead>
+<tr>
+<th>对比方法</th>
+<th>类别</th>
+<th>对比维度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>封闭词汇分割（DeepLabv3+/SegFormer on DishSeg24k）</td>
+<td>传统基线</td>
+<td>跨餐厅泛化能力</td>
+</tr>
+<tr>
+<td>OVFoodSeg</td>
+<td>OVSS在食品域的SOTA</td>
+<td>属性级vs类别级表示的泛化差异</td>
+</tr>
+<tr>
+<td>FoodSAM</td>
+<td>SAM-based食品分割</td>
+<td>零样本能力对比</td>
+</tr>
+<tr>
+<td>直接MLLM识别（GPT-4V/LLaVA直接识别菜品）</td>
+<td>大模型直接端到端</td>
+<td>管道方法vs端到端方法</td>
+</tr>
+<tr>
+<td>AttrSeg + 菜单匹配</td>
+<td>通用属性分解方法</td>
+<td>食品域专用属性设计的必要性</td>
+</tr>
+<tr>
+<td>CLIP zero-shot + 菜单名称</td>
+<td>VLM直接匹配</td>
+<td>属性中间表示的价值</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>对比标准：在相同的跨餐厅测试集上，统一使用Top-1/3/5准确率和mAP进行评判，同时报告每种方法的推理效率。</p>
+<h3 id="5-4-消融实验"><a href="#5-4-消融实验" class="headerlink" title="5.4 消融实验"></a>5.4 消融实验</h3><div class="table-container">
+<table>
+<thead>
+<tr>
+<th>消融变量</th>
+<th>目的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>去除烹饪方式预测头（仅保留食材）</td>
+<td>验证烹饪方式属性的贡献</td>
+</tr>
+<tr>
+<td>去除形态特征预测头</td>
+<td>验证形态信息的贡献</td>
+</tr>
+<tr>
+<td>去除文本引导增强模块</td>
+<td>验证文本先验的贡献</td>
+</tr>
+<tr>
+<td>将LLM替换为规则匹配</td>
+<td>验证LLM推理vs规则匹配的差异</td>
+</tr>
+<tr>
+<td>去除菜单约束（开放式推理）</td>
+<td>验证菜单约束对匹配准确率的提升</td>
+</tr>
+<tr>
+<td>将属性预测替换为类别预测（退化为传统方法）</td>
+<td>验证属性级表示vs类别级表示的泛化差异（核心消融）</td>
+</tr>
+<tr>
+<td>不同视觉骨干（CLIP ViT-B vs ViT-L vs DINOv2）</td>
+<td>验证视觉特征提取能力的影响</td>
+</tr>
+<tr>
+<td>不同LLM（GPT-4 vs LLaMA vs Qwen等）</td>
+<td>验证LLM推理能力的影响</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="5-5-实验环境与数据来源"><a href="#5-5-实验环境与数据来源" class="headerlink" title="5.5 实验环境与数据来源"></a>5.5 实验环境与数据来源</h3><p><strong>硬件环境：</strong> NVIDIA A100/V100 GPU × 1-4，128GB+ 内存，Linux操作系统。</p>
+<p><strong>软件环境：</strong> PyTorch 2.0+，MMSegmentation，Transformers (HuggingFace)，OpenAI API / vLLM（本地部署）。</p>
+<p><strong>数据来源：</strong> DishSeg24k（自有数据集，已有食材和烹饪信息标注）；FoodSeg103（公开基准，作为补充验证）；菜单数据来源于合作餐厅或公开点评平台（脱敏处理）。</p>
+<p><strong>实验步骤：</strong></p>
+<ol>
+<li>属性标注整理与增强（2-3周）</li>
+<li>ADSNet网络实现与训练（3-4周）</li>
+<li>AMRE推理模块实现与调试（2-3周）</li>
+<li>对比实验和消融实验（3-4周）</li>
+<li>结果整理与分析（2周）</li>
+</ol>
+<h3 id="5-6-预期实验结果"><a href="#5-6-预期实验结果" class="headerlink" title="5.6 预期实验结果"></a>5.6 预期实验结果</h3><p><strong>预期一：</strong> 属性级分割在DishSeg24k上达到食材mIoU 55%+（参考FoodSeg103上SOTA约55-60%）。</p>
+<p><strong>预期二：</strong> 跨餐厅泛化场景下，MARS系统的菜品识别Top-3准确率比封闭词汇基线提升15-25%，比OVFoodSeg提升8-12%。</p>
+<p><strong>预期三：</strong> LLM推理在菜单约束下的匹配准确率达85%+（无菜单约束时预计60-70%），验证菜单约束的显著价值。</p>
+<p><strong>预期四：</strong> 消融实验证明烹饪方式属性贡献约5-8% mIoU提升，文本引导贡献约3-5%提升，LLM推理比规则匹配提升10%+。</p>
+<h3 id="5-7-实验可能存在的误差与优化方案"><a href="#5-7-实验可能存在的误差与优化方案" class="headerlink" title="5.7 实验可能存在的误差与优化方案"></a>5.7 实验可能存在的误差与优化方案</h3><p><strong>误差一：属性标注噪声。</strong> DishSeg24k的现有标注可能存在属性粒度不一致的问题。优化方案：制定详细的标注规范，进行多人交叉校验，使用Cohen’s Kappa评估标注一致性。</p>
+<p><strong>误差二：LLM推理的不确定性。</strong> LLM的输出具有随机性，同一输入可能得到不同结果。优化方案：设置temperature=0或极低值以确保确定性输出；对同一输入进行多次采样取多数投票；设计结构化输出格式约束LLM的回复格式。</p>
+<p><strong>误差三：菜单覆盖度不足。</strong> 如果目标菜单中缺少某道菜的条目，系统将被迫匹配到最接近的项。优化方案：设置”菜单外”（out-of-menu）类别及其置信度阈值，避免强制匹配。</p>
+<hr>
+<h2 id="六、研究难点、可行性与风险分析"><a href="#六、研究难点、可行性与风险分析" class="headerlink" title="六、研究难点、可行性与风险分析"></a>六、研究难点、可行性与风险分析</h2><h3 id="6-1-核心难点"><a href="#6-1-核心难点" class="headerlink" title="6.1 核心难点"></a>6.1 核心难点</h3><p><strong>难点一：食品属性空间的长尾分布。</strong> 常见食材（猪肉、鸡蛋、白菜）样本充足，但稀有食材（如某些地方特色食材）样本极少，导致属性分割模型在稀有属性上性能不足。</p>
+<p><strong>难点二：属性间的视觉模糊性。</strong> 某些烹饪方式的视觉差异极小（如”炖”vs”煮”在外观上几乎无法区分），增加了属性分割的难度。</p>
+<p><strong>难点三：LLM推理的可控性。</strong> 如何确保LLM严格在菜单范围内进行推理，不产生幻觉或超出菜单的输出，是一个工程和研究上的挑战。</p>
+<h3 id="6-2-可行性分析"><a href="#6-2-可行性分析" class="headerlink" title="6.2 可行性分析"></a>6.2 可行性分析</h3><p><strong>理论可行性：</strong> AttrSeg已证明属性分解框架在通用域的有效性（NeurIPS 2023）；SalientFusion已证明”烹饪方式×食材”的组合在食品域是有意义的分解维度（ICANN 2025）；LLM在食品推理上的能力已被FoodSky等工作初步验证。三者结合的理论基础扎实。</p>
+<p><strong>数据可行性：</strong> DishSeg24k已包含食材和烹饪信息标注，可直接提取属性标签；FoodSeg103等公开数据集可作为补充。属性标注增强可通过LLM辅助生成+人工校验的半自动方式高效完成。</p>
+<p><strong>实验可行性：</strong> 所需计算资源（A100 GPU）在高校实验室普遍可用；所使用的基础模型（CLIP、SAM、LLaMA等）均为开源模型；实验框架（MMSegmentation等）成熟易用。</p>
+<p><strong>落地可行性：</strong> 菜单获取在实际部署中是标准化操作（餐厅管理系统中必然维护菜单数据）；LLM推理可通过本地部署的轻量模型（如Qwen-7B）实现，不依赖在线API。</p>
+<h3 id="6-3-风险预判与对策"><a href="#6-3-风险预判与对策" class="headerlink" title="6.3 风险预判与对策"></a>6.3 风险预判与对策</h3><div class="table-container">
+<table>
+<thead>
+<tr>
+<th>风险</th>
+<th>严重程度</th>
+<th>对策</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>属性标注工作量超预期</td>
+<td>中</td>
+<td>优先利用LLM自动标注，人工仅做校验和修正；缩小属性粒度以降低标注复杂度</td>
+</tr>
+<tr>
+<td>属性分割精度不足</td>
+<td>高</td>
+<td>降低属性粒度（如合并”炖”和”煮”为”水煮类”）；引入更强的视觉骨干（DINOv2 + SAM）；利用共现先验增强</td>
+</tr>
+<tr>
+<td>LLM推理幻觉</td>
+<td>中</td>
+<td>严格的提示工程约束输出格式；菜单作为硬约束限制输出空间；多次采样投票机制</td>
+</tr>
+<tr>
+<td>跨餐厅数据分布差异过大</td>
+<td>中</td>
+<td>属性空间的分布差异远小于菜品空间——这正是本方法的优势；若仍不足，可引入少量目标餐厅图像做属性级微调</td>
+</tr>
+<tr>
+<td>方法被质疑创新不足</td>
+<td>低</td>
+<td>清晰定义MARS新任务、提供详细的形式化表述和评价体系；强调”属性解耦+菜单推理”组合的独创性</td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr>
+<h2 id="七、论文完整章节框架输出"><a href="#七、论文完整章节框架输出" class="headerlink" title="七、论文完整章节框架输出"></a>七、论文完整章节框架输出</h2><h3 id="论文总体结构"><a href="#论文总体结构" class="headerlink" title="论文总体结构"></a>论文总体结构</h3><p><strong>题目：</strong> 面向跨餐厅泛化的菜单引导属性推理分割方法研究</p>
+<p><strong>关键词：</strong> 菜品分割；开放词汇分割；属性解耦；大语言模型推理；跨域泛化；智能结算</p>
+<hr>
+<p><strong>第1章 绪论</strong>（约5000-6000字）</p>
+<p>1.1 研究背景与问题提出</p>
+<ul>
+<li>智能餐厅结算的产业需求</li>
+<li>菜品分割从封闭词汇到开放词汇的技术演进</li>
+<li>跨餐厅泛化的核心挑战</li>
+</ul>
+<p>1.2 国内外研究现状</p>
+<ul>
+<li>开放词汇语义分割的发展脉络</li>
+<li>食品图像分割的代表性工作</li>
+<li>零样本/组合零样本食品识别</li>
+<li>LLM在食品计算中的应用</li>
+<li>现有研究的不足与空白</li>
+</ul>
+<p>1.3 研究目的与意义</p>
+<ul>
+<li>理论意义（属性级分割范式、视觉-推理解耦）</li>
+<li>应用意义（跨店部署、降低成本、菜品更新适应）</li>
+</ul>
+<p>1.4 研究内容与技术路线</p>
+<ul>
+<li>四大研究内容概述</li>
+<li>技术路线图</li>
+</ul>
+<p>1.5 论文组织结构</p>
+<hr>
+<p><strong>第2章 相关理论与技术基础</strong>（约6000-8000字）</p>
+<p>2.1 语义分割基础理论</p>
+<ul>
+<li>全卷积网络到Transformer的演进</li>
+<li>编码器-解码器架构</li>
+</ul>
+<p>2.2 开放词汇分割技术</p>
+<ul>
+<li>CLIP与视觉-语言预训练</li>
+<li>开放词汇分割的主流框架（MaskCLIP、SAN、CAT-Seg）</li>
+<li>属性分解-聚合框架（AttrSeg）</li>
+</ul>
+<p>2.3 食品计算与食品分割</p>
+<ul>
+<li>食品图像分析的任务体系</li>
+<li>食品分割的特殊挑战</li>
+<li>组合零样本食品识别</li>
+</ul>
+<p>2.4 大语言模型与推理</p>
+<ul>
+<li>LLM基础（Transformer、自回归生成）</li>
+<li>提示工程与上下文学习</li>
+<li>LLM在垂直领域的应用</li>
+</ul>
+<p>2.5 本章小结</p>
+<hr>
+<p><strong>第3章 食品属性体系构建与数据集增强</strong>（约4000-5000字）</p>
+<p>3.1 食品属性本体设计</p>
+<ul>
+<li>三维属性空间：食材×烹饪方式×形态</li>
+<li>属性层级与分类体系</li>
+</ul>
+<p>3.2 DishSeg24k属性标注增强</p>
+<ul>
+<li>现有标注分析与属性提取</li>
+<li>LLM辅助标注生成策略</li>
+<li>人工校验与质量控制</li>
+<li>标注一致性评估</li>
+</ul>
+<p>3.3 属性分布分析</p>
+<ul>
+<li>属性频率统计与长尾分析</li>
+<li>属性组合模式分析</li>
+</ul>
+<p>3.4 本章小结</p>
+<hr>
+<p><strong>第4章 属性解耦分割网络设计</strong>（约8000-10000字）</p>
+<p>4.1 整体架构设计</p>
+<ul>
+<li>编码器选择与特征提取</li>
+<li>多头属性预测解码器</li>
+</ul>
+<p>4.2 食材属性预测头</p>
+<ul>
+<li>多标签分类设计</li>
+<li>食材层级建模</li>
+</ul>
+<p>4.3 烹饪方式属性预测头</p>
+<ul>
+<li>烹饪方式语义编码</li>
+<li>视觉-烹饪特征对齐</li>
+</ul>
+<p>4.4 形态特征预测头</p>
+<ul>
+<li>形态属性定义与建模</li>
+</ul>
+<p>4.5 文本引导增强模块（可选）</p>
+<ul>
+<li>食材/烹饪文本嵌入</li>
+<li>图文交叉注意力机制</li>
+<li>文本先验的引入策略</li>
+</ul>
+<p>4.6 损失函数设计</p>
+<ul>
+<li>多头多标签联合损失</li>
+<li>属性间依赖约束损失</li>
+</ul>
+<p>4.7 训练策略与实现细节</p>
+<p>4.8 本章小结</p>
+<hr>
+<p><strong>第5章 LLM驱动的属性-菜单推理引擎</strong>（约5000-6000字）</p>
+<p>5.1 属性描述结构化</p>
+<ul>
+<li>分割结果后处理</li>
+<li>区域-属性对的自然语言生成</li>
+</ul>
+<p>5.2 提示工程设计</p>
+<ul>
+<li>系统提示模板</li>
+<li>少样本示例构造</li>
+<li>输出格式约束</li>
+</ul>
+<p>5.3 菜单知识表示</p>
+<ul>
+<li>菜单结构化编码</li>
+<li>菜品描述增强（利用LLM生成菜品的食材/烹饪描述作为锚点）</li>
+</ul>
+<p>5.4 推理与匹配策略</p>
+<ul>
+<li>候选生成与排序</li>
+<li>置信度估计</li>
+<li>菜单外检测（out-of-menu detection）</li>
+</ul>
+<p>5.5 LLM选择与部署</p>
+<ul>
+<li>不同LLM的推理能力对比</li>
+<li>本地部署方案</li>
+</ul>
+<p>5.6 本章小结</p>
+<hr>
+<p><strong>第6章 实验分析</strong>（约10000-12000字）</p>
+<p>6.1 实验设置</p>
+<ul>
+<li>数据集与预处理</li>
+<li>评价指标</li>
+<li>实验环境与超参数</li>
+</ul>
+<p>6.2 属性分割实验</p>
+<ul>
+<li>定量结果与分析</li>
+<li>可视化对比</li>
+<li>与现有食品分割方法的对比</li>
+</ul>
+<p>6.3 跨餐厅泛化实验</p>
+<ul>
+<li>跨餐厅评估协议</li>
+<li>定量结果对比</li>
+<li>泛化成功与失败案例分析</li>
+</ul>
+<p>6.4 对比实验</p>
+<ul>
+<li>与封闭词汇分割的对比</li>
+<li>与开放词汇分割的对比</li>
+<li>与直接MLLM识别的对比</li>
+<li>与通用属性框架的对比</li>
+</ul>
+<p>6.5 消融实验</p>
+<ul>
+<li>属性头消融</li>
+<li>文本引导消融</li>
+<li>LLM推理消融</li>
+<li>菜单约束消融</li>
+<li>视觉骨干消融</li>
+</ul>
+<p>6.6 效率分析</p>
+<p>6.7 讨论</p>
+<ul>
+<li>方法优势总结</li>
+<li>局限性分析</li>
+<li>失败案例剖析</li>
+</ul>
+<p>6.8 本章小结</p>
+<hr>
+<p><strong>第7章 结论与展望</strong>（约2000-3000字）</p>
+<p>7.1 研究总结</p>
+<ul>
+<li>主要贡献回顾</li>
+<li>关键发现</li>
+</ul>
+<p>7.2 研究局限性</p>
+<p>7.3 未来工作</p>
+<ul>
+<li>多模态增强方向</li>
+<li>实时部署优化</li>
+<li>更大规模数据集构建</li>
+<li>与营养分析的联合系统</li>
+</ul>
+<p><strong>参考文献</strong></p>
+<p><strong>致谢</strong></p>
+<hr>
+<h2 id="八、后续研究推进步骤"><a href="#八、后续研究推进步骤" class="headerlink" title="八、后续研究推进步骤"></a>八、后续研究推进步骤</h2><h3 id="阶段一：文献精读与方案细化（第1-3周）"><a href="#阶段一：文献精读与方案细化（第1-3周）" class="headerlink" title="阶段一：文献精读与方案细化（第1-3周）"></a>阶段一：文献精读与方案细化（第1-3周）</h3><p><strong>第1周：</strong> 精读AttrSeg（NeurIPS 2023）和OVFoodSeg（CVPR 2024），理解属性分解框架和食品开放词汇分割的核心技术细节。同步阅读CAT-Seg和SED，理解OVSS的最新进展。</p>
+<p><strong>第2周：</strong> 精读SalientFusion（ICANN 2025）和ZSFDet，理解组合零样本食品识别和零样本食品检测的方法。阅读FoodSky和LLaVA-Chef，了解LLM在食品推理中的能力边界。</p>
+<p><strong>第3周：</strong> 精读Vocabulary-Free Segmentation（2025）和PEARL（2025），了解无词汇表分割的最新思路。阅读Menu-Match和Modeling Restaurant Context，理解菜单/餐厅上下文建模的先驱工作。完成文献综述初稿。</p>
+<h3 id="阶段二：数据准备与属性体系构建（第4-6周）"><a href="#阶段二：数据准备与属性体系构建（第4-6周）" class="headerlink" title="阶段二：数据准备与属性体系构建（第4-6周）"></a>阶段二：数据准备与属性体系构建（第4-6周）</h3><p><strong>第4周：</strong> 梳理DishSeg24k已有标注，提取食材、烹饪方式等属性信息，建立初步的属性本体。</p>
+<p><strong>第5-6周：</strong> 利用LLM生成缺失的属性标注，人工校验和修正。完成属性级标注数据集，统计属性分布。</p>
+<h3 id="阶段三：属性解耦分割网络开发（第7-10周）"><a href="#阶段三：属性解耦分割网络开发（第7-10周）" class="headerlink" title="阶段三：属性解耦分割网络开发（第7-10周）"></a>阶段三：属性解耦分割网络开发（第7-10周）</h3><p><strong>第7周：</strong> 搭建基础分割网络框架（基于MMSegmentation），实现视觉骨干特征提取。</p>
+<p><strong>第8-9周：</strong> 实现多头属性预测解码器，设计损失函数。开始训练和调试。</p>
+<p><strong>第10周：</strong> 实现文本引导增强模块（可选），优化训练策略。完成ADSNet的基本实验。</p>
+<h3 id="阶段四：LLM推理引擎开发与集成（第11-13周）"><a href="#阶段四：LLM推理引擎开发与集成（第11-13周）" class="headerlink" title="阶段四：LLM推理引擎开发与集成（第11-13周）"></a>阶段四：LLM推理引擎开发与集成（第11-13周）</h3><p><strong>第11周：</strong> 设计属性描述结构化模块和提示模板。搭建LLM推理流水线。</p>
+<p><strong>第12周：</strong> 收集和整理目标餐厅菜单数据。实现菜单知识表示和匹配策略。</p>
+<p><strong>第13周：</strong> 集成ADSNet + AMRE，调试端到端管道。</p>
+<h3 id="阶段五：实验与分析（第14-17周）"><a href="#阶段五：实验与分析（第14-17周）" class="headerlink" title="阶段五：实验与分析（第14-17周）"></a>阶段五：实验与分析（第14-17周）</h3><p><strong>第14-15周：</strong> 完成全部对比实验和消融实验。</p>
+<p><strong>第16周：</strong> 定性分析、可视化制作、案例分析。</p>
+<p><strong>第17周：</strong> 整理实验结果，撰写实验分析章节。</p>
+<h3 id="阶段六：论文撰写与修改（第18-24周）"><a href="#阶段六：论文撰写与修改（第18-24周）" class="headerlink" title="阶段六：论文撰写与修改（第18-24周）"></a>阶段六：论文撰写与修改（第18-24周）</h3><p><strong>第18-19周：</strong> 撰写绪论、相关工作、方法描述章节。</p>
+<p><strong>第20-21周：</strong> 撰写实验分析、结论与展望章节。</p>
+<p><strong>第22-23周：</strong> 全文修改、图表优化、格式调整。</p>
+<p><strong>第24周：</strong> 导师审阅、修改定稿、提交。</p>
+<hr>
+<h2 id="附录：研究方案可行性自检清单"><a href="#附录：研究方案可行性自检清单" class="headerlink" title="附录：研究方案可行性自检清单"></a>附录：研究方案可行性自检清单</h2><ul>
+<li>[x] 课题有明确的真实痛点（跨餐厅泛化失效）</li>
+<li>[x] 有可用的数据集基础（DishSeg24k + FoodSeg103）</li>
+<li>[x] 创新点有文献支撑且非伪创新（AttrSeg框架 + 食品域拓展 + LLM推理）</li>
+<li>[x] 实验方案完整（定量/定性/对比/消融全覆盖）</li>
+<li>[x] 技术路线可落地（所有模型和工具均为开源/可获取）</li>
+<li>[x] 论文框架符合高校毕业论文规范</li>
+<li>[x] 时间规划覆盖24周，节奏合理</li>
+</ul>
+</div><div class="post-end"><div class="post-prev"><a href="/2026/06/08/2026-6-8/" title="上一篇文章"><i class="fa-solid fa-chevron-left fa-lg"></i></a></div><div class="post-next"><a href="/2026/06/02/2026-6-2/" title="下一篇文章"><i class="fa-solid fa-chevron-right fa-lg"></i></a></div></div></article><div class="comment" id="comment"><script src="https://giscus.app/client.js" data-repo="SchwertLin/SwertLin_Blog_Comment" data-repo-id="R_kgDONXjrCQ" data-category="Announcements" data-category-id="DIC_kwDONXjrCc4Cky9X" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="zh-CN" crossorigin="anonymous" async="async"></script></div><div id="post-toc"><aside class="toc-aside"><div class="toc-title"><span><i class="fa-solid fa-paw"></i>目录</span></div><div class="toc-container" id="toc-body"><ol class="toc-content"><li class="toc-content-item toc-content-level-1"><a class="toc-content-link" href="#rebuttal"><span class="toc-content-number">1.</span> <span class="toc-content-text">rebuttal</span></a><ol class="toc-content-child"><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#%E6%80%BB%E4%BD%93%E5%9B%9E%E5%A4%8D"><span class="toc-content-number">1.1.</span> <span class="toc-content-text">总体回复</span></a></li></ol></li><li class="toc-content-item toc-content-level-1"><a class="toc-content-link" href="#%E8%8F%9C%E5%8D%95%E5%BC%95%E5%AF%BC%E7%9A%84%E5%BC%80%E6%94%BE%E8%AF%8D%E6%B1%87%E5%B1%9E%E6%80%A7%E6%8E%A8%E7%90%86%E5%88%86%E5%89%B2%E7%A0%94%E7%A9%B6"><span class="toc-content-number">2.</span> <span class="toc-content-text">菜单引导的开放词汇属性推理分割研究</span></a><ol class="toc-content-child"><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#%E4%B8%80%E3%80%81%E8%AF%BE%E9%A2%98%E7%B2%BE%E5%87%86%E5%AE%9A%E4%B9%89%E4%B8%8E%E7%BB%86%E5%8C%96"><span class="toc-content-number">2.1.</span> <span class="toc-content-text">一、课题精准定义与细化</span></a><ol class="toc-content-child"><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#1-1-%E8%AF%BE%E9%A2%98%E9%A2%98%E7%9B%AE%EF%BC%88%E5%AE%9A%E7%A8%BF%E5%BB%BA%E8%AE%AE%EF%BC%89"><span class="toc-content-number">2.1.1.</span> <span class="toc-content-text">1.1 课题题目（定稿建议）</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#1-2-%E6%A0%B8%E5%BF%83%E7%A0%94%E7%A9%B6%E5%AF%B9%E8%B1%A1"><span class="toc-content-number">2.1.2.</span> <span class="toc-content-text">1.2 核心研究对象</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#1-3-%E6%A0%B8%E5%BF%83%E8%A7%A3%E5%86%B3%E7%9A%84%E7%9C%9F%E5%AE%9E%E7%97%9B%E7%82%B9"><span class="toc-content-number">2.1.3.</span> <span class="toc-content-text">1.3 核心解决的真实痛点</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#1-4-%E7%A0%94%E7%A9%B6%E8%BE%B9%E7%95%8C%E7%95%8C%E5%AE%9A"><span class="toc-content-number">2.1.4.</span> <span class="toc-content-text">1.4 研究边界界定</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#1-5-%E4%BB%BB%E5%8A%A1%E5%AE%9A%E4%B9%89%EF%BC%88%E5%BD%A2%E5%BC%8F%E5%8C%96%EF%BC%89"><span class="toc-content-number">2.1.5.</span> <span class="toc-content-text">1.5 任务定义（形式化）</span></a></li></ol></li><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#%E4%BA%8C%E3%80%81%E7%A0%94%E7%A9%B6%E4%BB%B7%E5%80%BC%E4%B8%8E%E5%88%9B%E6%96%B0%E4%BB%B7%E5%80%BC%E6%B7%B1%E6%8C%96"><span class="toc-content-number">2.2.</span> <span class="toc-content-text">二、研究价值与创新价值深挖</span></a><ol class="toc-content-child"><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#2-1-%E7%90%86%E8%AE%BA%E4%BB%B7%E5%80%BC"><span class="toc-content-number">2.2.1.</span> <span class="toc-content-text">2.1 理论价值</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#2-2-%E5%BA%94%E7%94%A8%E4%BB%B7%E5%80%BC"><span class="toc-content-number">2.2.2.</span> <span class="toc-content-text">2.2 应用价值</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#2-3-%E5%88%9B%E6%96%B0%E7%82%B9%E6%8F%90%E7%82%BC"><span class="toc-content-number">2.2.3.</span> <span class="toc-content-text">2.3 创新点提炼</span></a></li></ol></li><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#%E4%B8%89%E3%80%81%E5%9B%BD%E5%86%85%E5%A4%96%E6%96%87%E7%8C%AE%E5%85%A8%E6%99%AF%E8%B0%83%E7%A0%94%E4%B8%8E%E7%BB%BC%E8%BF%B0%E6%A2%B3%E7%90%86"><span class="toc-content-number">2.3.</span> <span class="toc-content-text">三、国内外文献全景调研与综述梳理</span></a><ol class="toc-content-child"><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#3-1-%E5%9B%BD%E5%A4%96%E7%A0%94%E7%A9%B6%E7%8E%B0%E7%8A%B6"><span class="toc-content-number">2.3.1.</span> <span class="toc-content-text">3.1 国外研究现状</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#3-2-%E5%9B%BD%E5%86%85%E7%A0%94%E7%A9%B6%E7%8E%B0%E7%8A%B6"><span class="toc-content-number">2.3.2.</span> <span class="toc-content-text">3.2 国内研究现状</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#3-3-%E7%8E%B0%E5%AD%98%E4%BA%89%E8%AE%AE%E4%B8%8E%E6%9C%AA%E8%A7%A3%E5%86%B3%E9%97%AE%E9%A2%98"><span class="toc-content-number">2.3.3.</span> <span class="toc-content-text">3.3 现存争议与未解决问题</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#3-4-%E6%A0%B8%E5%BF%83%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE%E6%96%B9%E5%90%91%EF%BC%88%E5%90%8E%E7%BB%AD%E9%9C%80%E7%B2%BE%E8%AF%BB%EF%BC%89"><span class="toc-content-number">2.3.4.</span> <span class="toc-content-text">3.4 核心参考文献方向（后续需精读）</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#3-5-%E6%9C%AC%E7%A0%94%E7%A9%B6%E4%B8%8E%E7%8E%B0%E6%9C%89%E7%A0%94%E7%A9%B6%E7%9A%84%E5%AF%B9%E6%AF%94%E5%88%86%E6%9E%90"><span class="toc-content-number">2.3.5.</span> <span class="toc-content-text">3.5 本研究与现有研究的对比分析</span></a></li></ol></li><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#%E5%9B%9B%E3%80%81%E7%A0%94%E7%A9%B6%E5%86%85%E5%AE%B9%E4%B8%8E%E7%A0%94%E7%A9%B6%E6%A1%86%E6%9E%B6%E5%AE%8C%E6%95%B4%E6%90%AD%E5%BB%BA"><span class="toc-content-number">2.4.</span> <span class="toc-content-text">四、研究内容与研究框架完整搭建</span></a><ol class="toc-content-child"><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#4-1-%E6%A0%B8%E5%BF%83%E7%A0%94%E7%A9%B6%E5%86%85%E5%AE%B9%EF%BC%884%E4%B8%AA%E5%B1%82%E5%B1%82%E9%80%92%E8%BF%9B%E7%9A%84%E6%A8%A1%E5%9D%97%EF%BC%89"><span class="toc-content-number">2.4.1.</span> <span class="toc-content-text">4.1 核心研究内容（4个层层递进的模块）</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#4-2-%E5%AE%8C%E6%95%B4%E7%A0%94%E7%A9%B6%E6%A1%86%E6%9E%B6%EF%BC%88%E9%80%BB%E8%BE%91%E9%93%BE%E8%B7%AF%EF%BC%89"><span class="toc-content-number">2.4.2.</span> <span class="toc-content-text">4.2 完整研究框架（逻辑链路）</span></a></li></ol></li><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#%E4%BA%94%E3%80%81%E5%85%A8%E5%A5%97%E5%8F%AF%E8%90%BD%E5%9C%B0%E5%AE%9E%E9%AA%8C%E6%96%B9%E6%A1%88%E8%AE%BE%E8%AE%A1"><span class="toc-content-number">2.5.</span> <span class="toc-content-text">五、全套可落地实验方案设计</span></a><ol class="toc-content-child"><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#5-1-%E5%AE%9A%E9%87%8F%E5%AE%9E%E9%AA%8C"><span class="toc-content-number">2.5.1.</span> <span class="toc-content-text">5.1 定量实验</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#5-2-%E5%AE%9A%E6%80%A7%E5%AE%9E%E9%AA%8C"><span class="toc-content-number">2.5.2.</span> <span class="toc-content-text">5.2 定性实验</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#5-3-%E5%AF%B9%E6%AF%94%E5%AE%9E%E9%AA%8C"><span class="toc-content-number">2.5.3.</span> <span class="toc-content-text">5.3 对比实验</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#5-4-%E6%B6%88%E8%9E%8D%E5%AE%9E%E9%AA%8C"><span class="toc-content-number">2.5.4.</span> <span class="toc-content-text">5.4 消融实验</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#5-5-%E5%AE%9E%E9%AA%8C%E7%8E%AF%E5%A2%83%E4%B8%8E%E6%95%B0%E6%8D%AE%E6%9D%A5%E6%BA%90"><span class="toc-content-number">2.5.5.</span> <span class="toc-content-text">5.5 实验环境与数据来源</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#5-6-%E9%A2%84%E6%9C%9F%E5%AE%9E%E9%AA%8C%E7%BB%93%E6%9E%9C"><span class="toc-content-number">2.5.6.</span> <span class="toc-content-text">5.6 预期实验结果</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#5-7-%E5%AE%9E%E9%AA%8C%E5%8F%AF%E8%83%BD%E5%AD%98%E5%9C%A8%E7%9A%84%E8%AF%AF%E5%B7%AE%E4%B8%8E%E4%BC%98%E5%8C%96%E6%96%B9%E6%A1%88"><span class="toc-content-number">2.5.7.</span> <span class="toc-content-text">5.7 实验可能存在的误差与优化方案</span></a></li></ol></li><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#%E5%85%AD%E3%80%81%E7%A0%94%E7%A9%B6%E9%9A%BE%E7%82%B9%E3%80%81%E5%8F%AF%E8%A1%8C%E6%80%A7%E4%B8%8E%E9%A3%8E%E9%99%A9%E5%88%86%E6%9E%90"><span class="toc-content-number">2.6.</span> <span class="toc-content-text">六、研究难点、可行性与风险分析</span></a><ol class="toc-content-child"><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#6-1-%E6%A0%B8%E5%BF%83%E9%9A%BE%E7%82%B9"><span class="toc-content-number">2.6.1.</span> <span class="toc-content-text">6.1 核心难点</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#6-2-%E5%8F%AF%E8%A1%8C%E6%80%A7%E5%88%86%E6%9E%90"><span class="toc-content-number">2.6.2.</span> <span class="toc-content-text">6.2 可行性分析</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#6-3-%E9%A3%8E%E9%99%A9%E9%A2%84%E5%88%A4%E4%B8%8E%E5%AF%B9%E7%AD%96"><span class="toc-content-number">2.6.3.</span> <span class="toc-content-text">6.3 风险预判与对策</span></a></li></ol></li><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#%E4%B8%83%E3%80%81%E8%AE%BA%E6%96%87%E5%AE%8C%E6%95%B4%E7%AB%A0%E8%8A%82%E6%A1%86%E6%9E%B6%E8%BE%93%E5%87%BA"><span class="toc-content-number">2.7.</span> <span class="toc-content-text">七、论文完整章节框架输出</span></a><ol class="toc-content-child"><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#%E8%AE%BA%E6%96%87%E6%80%BB%E4%BD%93%E7%BB%93%E6%9E%84"><span class="toc-content-number">2.7.1.</span> <span class="toc-content-text">论文总体结构</span></a></li></ol></li><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#%E5%85%AB%E3%80%81%E5%90%8E%E7%BB%AD%E7%A0%94%E7%A9%B6%E6%8E%A8%E8%BF%9B%E6%AD%A5%E9%AA%A4"><span class="toc-content-number">2.8.</span> <span class="toc-content-text">八、后续研究推进步骤</span></a><ol class="toc-content-child"><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#%E9%98%B6%E6%AE%B5%E4%B8%80%EF%BC%9A%E6%96%87%E7%8C%AE%E7%B2%BE%E8%AF%BB%E4%B8%8E%E6%96%B9%E6%A1%88%E7%BB%86%E5%8C%96%EF%BC%88%E7%AC%AC1-3%E5%91%A8%EF%BC%89"><span class="toc-content-number">2.8.1.</span> <span class="toc-content-text">阶段一：文献精读与方案细化（第1-3周）</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#%E9%98%B6%E6%AE%B5%E4%BA%8C%EF%BC%9A%E6%95%B0%E6%8D%AE%E5%87%86%E5%A4%87%E4%B8%8E%E5%B1%9E%E6%80%A7%E4%BD%93%E7%B3%BB%E6%9E%84%E5%BB%BA%EF%BC%88%E7%AC%AC4-6%E5%91%A8%EF%BC%89"><span class="toc-content-number">2.8.2.</span> <span class="toc-content-text">阶段二：数据准备与属性体系构建（第4-6周）</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#%E9%98%B6%E6%AE%B5%E4%B8%89%EF%BC%9A%E5%B1%9E%E6%80%A7%E8%A7%A3%E8%80%A6%E5%88%86%E5%89%B2%E7%BD%91%E7%BB%9C%E5%BC%80%E5%8F%91%EF%BC%88%E7%AC%AC7-10%E5%91%A8%EF%BC%89"><span class="toc-content-number">2.8.3.</span> <span class="toc-content-text">阶段三：属性解耦分割网络开发（第7-10周）</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#%E9%98%B6%E6%AE%B5%E5%9B%9B%EF%BC%9ALLM%E6%8E%A8%E7%90%86%E5%BC%95%E6%93%8E%E5%BC%80%E5%8F%91%E4%B8%8E%E9%9B%86%E6%88%90%EF%BC%88%E7%AC%AC11-13%E5%91%A8%EF%BC%89"><span class="toc-content-number">2.8.4.</span> <span class="toc-content-text">阶段四：LLM推理引擎开发与集成（第11-13周）</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#%E9%98%B6%E6%AE%B5%E4%BA%94%EF%BC%9A%E5%AE%9E%E9%AA%8C%E4%B8%8E%E5%88%86%E6%9E%90%EF%BC%88%E7%AC%AC14-17%E5%91%A8%EF%BC%89"><span class="toc-content-number">2.8.5.</span> <span class="toc-content-text">阶段五：实验与分析（第14-17周）</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#%E9%98%B6%E6%AE%B5%E5%85%AD%EF%BC%9A%E8%AE%BA%E6%96%87%E6%92%B0%E5%86%99%E4%B8%8E%E4%BF%AE%E6%94%B9%EF%BC%88%E7%AC%AC18-24%E5%91%A8%EF%BC%89"><span class="toc-content-number">2.8.6.</span> <span class="toc-content-text">阶段六：论文撰写与修改（第18-24周）</span></a></li></ol></li><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#%E9%99%84%E5%BD%95%EF%BC%9A%E7%A0%94%E7%A9%B6%E6%96%B9%E6%A1%88%E5%8F%AF%E8%A1%8C%E6%80%A7%E8%87%AA%E6%A3%80%E6%B8%85%E5%8D%95"><span class="toc-content-number">2.9.</span> <span class="toc-content-text">附录：研究方案可行性自检清单</span></a></li></ol></li></ol></div></aside><div class="toc-blank" onclick="tocToggle()"></div></div><script type="text/x-mathjax-config">MathJax.Hub.Config({
+  tex2jax: {
+    inlineMath: [ ['$','$'], ["\\(","\\)"]  ],
+    displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+    processEscapes: true,
+    skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+  }
+});
+MathJax.Hub.Queue(function() {
+  var all = MathJax.Hub.getAllJax(), i;
+  for(i=0; i < all.length; i += 1) {
+    all[i].SourceElement().parentNode.className += ' has-jax';
+  }
+});
+</script><script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.8/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async="async"></script></div></div><div id="tool-bar"><div id="tool-bar-main"><div id="tool-toggle" onclick="toolToggle()" title="设置"><i class="fa-solid fa-gear"></i></div><div id="toc-toggle" onclick="tocToggle()" title="目录"><i class="fa-solid fa-list-ul"></i></div><div id="go-to-comment" onclick="gotoComment()" title="评论"><i class="fa-regular fa-message fa-flip-horizontal"></i></div><div id="back-to-top" onclick="scrollToTop()" title="返回顶部"><i class="fa-solid fa-chevron-up"></i></div></div><div id="tool-bar-more" style="display: none;"><div id="darkmode-switch" onclick="darkmodeSwitch()" title="深色模式"><i class="fa-solid fa-circle-half-stroke"></i></div><div id="font-size-increase" onclick="fontSizeIncrease()" title="放大字体"><i class="fa-solid fa-plus"></i></div><div id="font-size-decrease" onclick="fontSizeDecrease()" title="缩小字体"><i class="fa-solid fa-minus"></i></div></div></div><div id="search-panel"><div class="search-container"><div class="search-head"><div class="search-title"><span><i class="fa-solid fa-paw"></i>搜索</span></div><div class="search-close-btn" onclick="toggleSearchWindow()"><i class="fa-regular fa-circle-xmark"></i></div></div><div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input id="search-input" type="text" placeholder="请输入需要搜索的内容……" value=""/></div><div class="search-body"><div id="search-count">匹配结果数: </div><div id="search-result"></div><div id="search-result-empty">未搜索到匹配的文章。</div></div></div></div><footer><div class="footer-content"><div class="copyright-info"><i class="fa-regular fa-copyright fa-xs"></i><span>2022 - 2026 </span><a href="/about">Schwertlilien</a><i class="fa-solid fa-cat fa-sm"></i><span>Powered by </span><a href="https://hexo.io/" target="_blank">Hexo</a><span> &amp; </span><a href="https://github.com/chanwj/hexo-theme-meow" target="_blank" title="v2.1.0">Theme Meow</a></div><div class="pageview-site"><span id="busuanzi_container_site_pv">总访问量 : <span id="busuanzi_value_site_pv"><i class="fa-solid fa-spinner"></i></span></span><span id="busuanzi_container_site_uv">总访客数 : <span id="busuanzi_value_site_uv"><i class="fa-solid fa-spinner"></i></span></span></div></div></footer>
+<script>const GLOBAL_CONFIG = {
+  comment: { theme: 'preferred_color_scheme'}
+}
+</script>
+<script src="/js/third-party/darkmode.js"></script>
+<script>var options = {
+  dark: '/css/darkmode.css',
+  startAt: '24:00',
+  endAt: '06:00',
+  checkSystemScheme: 'false',
+  saveOnToggle: 'true'
+};
+var darkMode = new DarkMode(options);
+// change comment theme synchronously 同步修改评论区主题
+if (darkMode.getMode() == "dark" && (true || true)) {
+  if (document.getElementById('comment')) {
+    document.getElementById('comment').getElementsByTagName('script')[0].setAttribute('data-theme', 'noborder_dark');
+  }
+}
+</script><script>if (localStorage.getItem('font-size')) {
+  document.querySelector('.post-content').style.fontSize = localStorage.getItem('font-size') + 'px';
+}
+</script>
+<script src="/js/theme/tool-bar.js"></script>
+
+
+<script src="/js/theme/menu.js"></script>
+<script src="/js/theme/article-views.js" defer="defer"></script>
+<script src="/js/third-party/clipboard.min.js"></script>
+
+
+<script src="/js/theme/copy.js"></script>
+<script>copyCode();
+</script>
+<script src="/js/jquery-3.7.1.min.js"></script>
+
+
+<script src="/js/theme/search.js"></script>
+<script>searchFunc('/search.xml', 'search-input', 'search-result');
+</script></body></html>

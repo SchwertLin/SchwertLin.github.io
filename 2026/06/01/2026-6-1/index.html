@@ -1,0 +1,465 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="author" content="Schwertlilien"/><meta name="keyword"/><meta name="description" content="rebuttalR1 (6mdm) — Borderline (3), Confidence: 3    编号 原文要点 本质类型     R1-W1 各组件（MoE, RL-guided stochastic refinement, query-based mask classification）都是已有技术的改编，创新主要在集成 创新度质疑   R1-W2 多expert、随机策略更新、dua">
+<meta property="og:type" content="article">
+<meta property="og:title" content="MMrebuttal">
+<meta property="og:url" content="https://schwertlin.github.io/2026/06/01/2026-6-1/index.html">
+<meta property="og:site_name" content="Schwertlilien">
+<meta property="og:description" content="rebuttalR1 (6mdm) — Borderline (3), Confidence: 3    编号 原文要点 本质类型     R1-W1 各组件（MoE, RL-guided stochastic refinement, query-based mask classification）都是已有技术的改编，创新主要在集成 创新度质疑   R1-W2 多expert、随机策略更新、dua">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-06-01T03:28:32.000Z">
+<meta property="article:modified_time" content="2026-10-10T08:24:38.190Z">
+<meta property="article:author" content="Schwertlilien">
+<meta property="article:tag" content="食品计算">
+<meta name="twitter:card" content="summary"><title>MMrebuttal - Schwertlilien - -----personal blog-----</title><link rel="shortcut icon" href="/img/site-icon.png"><link rel="stylesheet" href="/css/style.css?v=reading-stats-1" id="dm-light"/>
+<link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+<script src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" async></script>
+<meta name="generator" content="Hexo 7.3.0"></head><body><header><div class="top-nav" ondblclick="scrollToTop()"><div class="nav-info"><div class="nav-icon"><img id="nav-icon" src="/img/site-icon.png"/></div><div class="nav-title"><a id="nav-title" href="/" title="主页">Schwertlilien</a></div></div><div class="nav-ribbon"><div class="top-menu-expanded"><a class="top-menu-item" href="/archives"><span>归档</span></a><a class="top-menu-item" href="/categories"><span>分类</span></a><a class="top-menu-item" href="/tags"><span>标签</span></a><a class="top-menu-item" href="/popular/"><span>热门</span></a><a class="top-menu-item" href="/about"><span>关于</span></a></div><div class="top-search" onclick="toggleSearchWindow()"><div id="top-search-btn" title="搜索"><i class="icon fa-solid fa-magnifying-glass"></i><span>搜索</span></div></div><div id="top-menu-btn" onclick="openTopMenu()" title="打开菜单"><i class="fa-solid fa-bars fa-lg"></i></div></div></div></header><div id="top-menu-hidden"><div class="menu-hidden-content"><div class="menu-hidden-nav"><a class="menu-hidden-item" href="/archives"><i class="fa-solid fa-box-archive fa-sm"></i><span>归档</span></a><a class="menu-hidden-item" href="/categories"><i class="fa-regular fa-folder-open fa-sm"></i><span>分类</span></a><a class="menu-hidden-item" href="/tags"><i class="fa-solid fa-tags fa-sm"></i><span>标签</span></a><a class="menu-hidden-item" href="/popular/"><i class="fa-solid fa-paw fa-sm"></i><span>热门</span></a><a class="menu-hidden-item" href="/about"><i class="fa-solid fa-paw fa-sm"></i><span>关于</span></a></div></div><div class="menu-hidden-blank" onclick="closeTopMenu()"></div></div>
+<div class="blog-info"><div class="blog-pic"><img id="blog-pic" src="/img/site-icon.png"/></div><div class="blog-title"><i class="fa-solid fa-paw fa-2xs fa-rotate-by"></i><span>Schwertlilien</span><i class="fa-solid fa-paw fa-2xs fa-rotate-by"></i></div><div class="blog-desc">As a recoder: notes and ideas.</div></div><div class="main"><div class="main-content"><article class="post"><div class="post-title"><h1><i class="fa-solid fa-paw"></i>MMrebuttal</h1></div><div class="post-info"><div class="post-info-first-line"><div class="post-date"><i class="icon fa-regular fa-calendar-plus" title="发布日期"></i><time class="publish-time">2026-06-01</time><i class="icon fa-regular fa-calendar-check" title="更新日期"></i><time class="update-time">2026-10-10</time></div>
+<div class="post-categories"><i class="icon fa-regular fa-folder-open" title="分类"></i><a class="post-category" href="/categories/%E5%B7%A5%E4%BD%9C/">工作</a></div>
+<div class="post-tags"><i class="icon fa-solid fa-tags" title="标签"></i><a class="post-tag" href="/tags/%E9%A3%9F%E5%93%81%E8%AE%A1%E7%AE%97/">食品计算</a></div></div><div class="post-info-second-line"><div class="post-copyright"><i class="icon fa-brands fa-creative-commons" title="版权声明"></i><span>版权声明: </span><a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans" title="CC BY-NC-ND 4.0">署名-非商业性使用-禁止演绎 4.0</a></div>
+<div class="post-word-count"><i class="icon fa-solid fa-pen-to-square"></i><span>全文约4.2K字</span></div><div class="pageview-post article-views-live" data-url="https://schwertlin.github.io/2026/06/01/2026-6-1/" data-api="https://bsz.iirose.cn/api"><i class="icon fa-regular fa-eye"></i><span>阅读量：</span><span class="article-views-value">0</span><span class="article-views-status" role="status" aria-live="polite"></span><noscript>（需要启用 JavaScript 才能更新）</noscript></div></div></div><div class="post-content"><h1 id="rebuttal"><a href="#rebuttal" class="headerlink" title="rebuttal"></a>rebuttal</h1><h3 id="R1-6mdm-—-Borderline-3-Confidence-3"><a href="#R1-6mdm-—-Borderline-3-Confidence-3" class="headerlink" title="R1 (6mdm) — Borderline (3), Confidence: 3"></a>R1 (6mdm) — Borderline (3), Confidence: 3</h3><div class="table-container">
+<table>
+<thead>
+<tr>
+<th>编号</th>
+<th>原文要点</th>
+<th>本质类型</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1-W1</td>
+<td>各组件（MoE, RL-guided stochastic refinement, query-based mask classification）都是已有技术的改编，创新主要在集成</td>
+<td>创新度质疑</td>
+</tr>
+<tr>
+<td>R1-W2</td>
+<td>多expert、随机策略更新、dual-critic优化增加训练复杂度和GPU需求</td>
+<td>效率/开销</td>
+</tr>
+<tr>
+<td>R1-W3</td>
+<td>RL-guided MoE缺乏形式化保证，贡献主要是经验性的</td>
+<td>理论性不足</td>
+</tr>
+<tr>
+<td>R1-W4</td>
+<td>数据集聚焦中式和混合用餐场景，其他菜系或极端杂乱场景性能可能不同</td>
+<td>泛化性/数据集范围</td>
+</tr>
+<tr>
+<td>R1-R1</td>
+<td>外部数据集（FoodSeg103）上的性能增益modest</td>
+<td>跨数据集增益小</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="R2-v8iJ-—-Weak-Accept-4-Confidence-1"><a href="#R2-v8iJ-—-Weak-Accept-4-Confidence-1" class="headerlink" title="R2 (v8iJ) — Weak Accept (4), Confidence: 1"></a>R2 (v8iJ) — Weak Accept (4), Confidence: 1</h3><div class="table-container">
+<table>
+<thead>
+<tr>
+<th>编号</th>
+<th>原文要点</th>
+<th>本质类型</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R2-W1</td>
+<td>FEAST没有利用为DishSeg24k专门设计的component-level（slot-based）语义信息</td>
+<td>方法-数据集脱节</td>
+</tr>
+<tr>
+<td>R2-W2</td>
+<td>需要补充KL约束系数和dual critic reward权重的灵敏度分析</td>
+<td>消融不足</td>
+</tr>
+<tr>
+<td>R2-W3</td>
+<td>260个有效类别中245个默认炒菜，是否说明数据集偏差（缺少西餐、烘焙等）</td>
+<td>数据集偏差</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="R3-29qj-—-Accept-5-Confidence-3"><a href="#R3-29qj-—-Accept-5-Confidence-3" class="headerlink" title="R3 (29qj) — Accept (5), Confidence: 3"></a>R3 (29qj) — Accept (5), Confidence: 3</h3><div class="table-container">
+<table>
+<thead>
+<tr>
+<th>编号</th>
+<th>原文要点</th>
+<th>本质类型</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R3-W1</td>
+<td>FEAST方法创新有限，相比数据集贡献</td>
+<td>创新度质疑</td>
+</tr>
+<tr>
+<td>R3-W2</td>
+<td>MoE→full FEAST的增益很小（53.25→53.43 mIoU），RL-guided stochastic policy是否真的是关键因素存疑</td>
+<td>RL增益小</td>
+</tr>
+<tr>
+<td>R3-W3</td>
+<td>需要提供expert specialization和routing stability的更强验证</td>
+<td>验证不足</td>
+</tr>
+<tr>
+<td>R3-W4</td>
+<td>需要报告rare-class性能、head/mid/tail分解、不同场景复杂度下的分层评估</td>
+<td>分层评估缺失</td>
+</tr>
+<tr>
+<td>R3-W5</td>
+<td>需要按dense overlap、fine-grained similar dishes、long-tail类别分组的针对性分析</td>
+<td>挑战针对性分析缺失</td>
+</tr>
+<tr>
+<td>R3-W6</td>
+<td>当前消融显示MoE是主要贡献者，RL只提供边际改善，需要更详细的分析来justifyFEAST完整设计</td>
+<td>RL价值论证</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="R4-DuGi-—-Borderline-3-Confidence-2"><a href="#R4-DuGi-—-Borderline-3-Confidence-2" class="headerlink" title="R4 (DuGi) — Borderline (3), Confidence: 2"></a>R4 (DuGi) — Borderline (3), Confidence: 2</h3><div class="table-container">
+<table>
+<thead>
+<tr>
+<th>编号</th>
+<th>原文要点</th>
+<th>本质类型</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R4-W1</td>
+<td>RL/MDP贡献被夸大——Table 3显示MoE贡献+3.03 mIoU，完整RL设计仅额外+0.18</td>
+<td>RL被overclaim</td>
+</tr>
+<tr>
+<td>R4-W2</td>
+<td>Table 4显示多个RL组件单独或部分使用时反而损害性能</td>
+<td>RL组件不稳定</td>
+</tr>
+<tr>
+<td>R4-W3</td>
+<td>数据集缺少标注者一致性、质控统计、图片版权信息、训练/测试分割保证</td>
+<td>数据集验证不足</td>
+</tr>
+<tr>
+<td>R4-W4</td>
+<td>缺少rare/mid/frequent类分解、overlap分析、边界指标、逐类失败分析</td>
+<td>分层评估缺失</td>
+</tr>
+<tr>
+<td>R4-W5</td>
+<td>FEAST参数多于Mask2Former，无参数匹配的MoE baseline对比</td>
+<td>参数公平性</td>
+</tr>
+<tr>
+<td>R4-W6</td>
+<td>缺少更强的近期分割方法对比（如MaskDINO类）</td>
+<td>baseline覆盖不足</td>
+</tr>
+<tr>
+<td>R4-W7</td>
+<td>Table 3和Table 4之间mDice/mAcc数值存在互换/不一致</td>
+<td>排版错误</td>
+</tr>
+<tr>
+<td>R4-W8</td>
+<td>论文过度强调RL-guided stochastic decoding，但证据主要支持MoE</td>
+<td>叙事与证据不匹配</td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr>
+<h2 id="二、问题归类与共现分析"><a href="#二、问题归类与共现分析" class="headerlink" title="二、问题归类与共现分析"></a>二、问题归类与共现分析</h2><p>把上面20条按主题聚类，看哪些是多位审稿人共同提出的：</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th>共性主题</th>
+<th>涉及审稿人</th>
+<th>具体条目</th>
+<th>重要程度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A. RL增益小/RL被overclaim</strong></td>
+<td>R1, R3, R4</td>
+<td>R1-W1(部分), R3-W2, R3-W6, R4-W1, R4-W2, R4-W8</td>
+<td><strong>最高——AC决策核心</strong></td>
+</tr>
+<tr>
+<td><strong>B. 分层/挑战针对性评估缺失</strong></td>
+<td>R3, R4</td>
+<td>R3-W4, R3-W5, R4-W4</td>
+<td><strong>最高——多人共提</strong></td>
+</tr>
+<tr>
+<td><strong>C. 方法创新度有限</strong></td>
+<td>R1, R3</td>
+<td>R1-W1, R3-W1</td>
+<td>高</td>
+</tr>
+<tr>
+<td><strong>D. Expert specialization/routing验证不足</strong></td>
+<td>R3</td>
+<td>R3-W3</td>
+<td>中高</td>
+</tr>
+<tr>
+<td><strong>E. 数据集验证（标注质量/偏差/范围）</strong></td>
+<td>R2, R4</td>
+<td>R2-W3, R4-W3, R1-W4</td>
+<td>中高</td>
+</tr>
+<tr>
+<td><strong>F. Slot-based语义未被利用</strong></td>
+<td>R2</td>
+<td>R2-W1</td>
+<td>中</td>
+</tr>
+<tr>
+<td><strong>G. 超参数灵敏度缺失</strong></td>
+<td>R2</td>
+<td>R2-W2</td>
+<td>中</td>
+</tr>
+<tr>
+<td><strong>H. 计算开销</strong></td>
+<td>R1</td>
+<td>R1-W2</td>
+<td>中</td>
+</tr>
+<tr>
+<td><strong>I. 理论保证缺失</strong></td>
+<td>R1</td>
+<td>R1-W3</td>
+<td>中低</td>
+</tr>
+<tr>
+<td><strong>J. 参数公平性</strong></td>
+<td>R4</td>
+<td>R4-W5</td>
+<td>中</td>
+</tr>
+<tr>
+<td><strong>K. 更强baseline对比</strong></td>
+<td>R4</td>
+<td>R4-W6</td>
+<td>中</td>
+</tr>
+<tr>
+<td><strong>L. 跨数据集增益modest</strong></td>
+<td>R1</td>
+<td>R1-R1</td>
+<td>中低</td>
+</tr>
+<tr>
+<td><strong>M. 排版错误</strong></td>
+<td>R4</td>
+<td>R4-W7</td>
+<td>低（但必须修）</td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr>
+<h2 id="三、回答结构建议：混合式最优"><a href="#三、回答结构建议：混合式最优" class="headerlink" title="三、回答结构建议：混合式最优"></a>三、回答结构建议：混合式最优</h2><p>对于你的情况，我建议<strong>混合结构（global themes + per-reviewer specifics）</strong>，理由如下：</p>
+<p><strong>为什么不用纯按审稿人分开回答：</strong></p>
+<ul>
+<li>ACM MM 2026 rebuttal是一个1页PDF，AC和所有reviewer都能看到全文。如果按4个审稿人分开写，A/B两个共性问题会被重复写3-4遍，严重浪费页面空间。</li>
+<li>AC最关心的是”所有人都提的问题你怎么解决”，按审稿人分开会把共识问题碎片化，削弱你的论证力度。</li>
+</ul>
+<p><strong>为什么不用纯总结归纳回答：</strong></p>
+<ul>
+<li>R2的slot语义、R4的标注质量、R4的MaskDINO等问题是单个审稿人的独立关注，如果都归纳成主题写，反而会让审稿人找不到自己的问题对应在哪里。</li>
+</ul>
+<p><strong>推荐的混合结构：</strong></p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">1. 全局共识问题（占约55-60%篇幅）</span><br><span class="line">   ├── Theme A: RL贡献与系统协同性（回应R1/R3/R4共同关注）</span><br><span class="line">   ├── Theme B: 分层评估与挑战针对性分析（回应R3/R4共同关注）</span><br><span class="line">   └── Theme C: 方法创新度定位（回应R1/R3共同关注）</span><br><span class="line"></span><br><span class="line">2. 审稿人专属问题（占约40-45%篇幅）</span><br><span class="line">   ├── R2: slot语义 / 灵敏度 / 炒菜偏差</span><br><span class="line">   ├── R4: 标注质量 / 参数公平 / MaskDINO / 排版</span><br><span class="line">   ├── R1: 计算开销 / 理论保证 / 跨数据集</span><br><span class="line">   └── R3: 感谢 + routing验证承诺</span><br></pre></td></tr></table></figure>
+<p>这样AC读前半部分就能看到你对核心争议的系统性回应，每个reviewer往后翻也能找到自己的专属回复。</p>
+<hr>
+<h2 id="四、每条问题的回答思路"><a href="#四、每条问题的回答思路" class="headerlink" title="四、每条问题的回答思路"></a>四、每条问题的回答思路</h2><h3 id="Theme-A-RL增益小-RL被overclaim"><a href="#Theme-A-RL增益小-RL被overclaim" class="headerlink" title="Theme A: RL增益小 / RL被overclaim"></a>Theme A: RL增益小 / RL被overclaim</h3><p><strong>涉及：R1-W1(部分), R3-W2, R3-W6, R4-W1, R4-W2, R4-W8</strong></p>
+<p><strong>回答思路：</strong></p>
+<p>不要试图否认MoE是主要贡献——这是数据事实，否认会适得其反。核心论证逻辑应该是：</p>
+<ol>
+<li><strong>承认MoE是最大单一组件增益</strong>，但指出MoE和RL不是两个独立贡献，而是一个完整MDP系统的两个功能层。MoE是策略网络的执行器（生成action），RL是优化目标（指导exploration方向）——缺任何一个系统不完整。</li>
+<li><strong>把Table 4的”RL单用有害”转化为论证优势</strong>：R4认为这是弱点，但实际上恰恰证明了联合设计的必要性。如果RL只是一个独立的auxiliary loss，那加上就应该有正增益。单用有害、联合使用才有效，说明三组件之间存在真正的互依赖关系（synergy），这本身就是一个有意义的设计发现。</li>
+<li><strong>用FoodSeg103消融做跨数据集验证</strong>（Supp Table a）：在FoodSeg103上，MoE alone +0.85，加Q-Stoch不加RL反而−1.57，完整FEAST +1.47。RL在FoodSeg103上的相对贡献（+0.62 mIoU）比DishSeg24k上更大，说明RL不是对DishSeg24k的过拟合调参。</li>
+<li><strong>引用expert heatmap</strong>（Fig 5b）：RL引导下routing pattern稳定且可解释，说明RL确实在引导expert分工，而不仅仅在数值上微调。</li>
+<li><strong>叙事校正承诺</strong>：承诺camera-ready中调整表述，更精确地描述FEAST为”integrated stochastic MDP framework”而非暗示RL是独立的核心贡献。</li>
+</ol>
+<p><strong>注意避开：</strong> 不要说”RL is the key contribution”；不要用”marginal but significant”之类的自相矛盾表述。</p>
+<hr>
+<h3 id="Theme-B-分层评估缺失"><a href="#Theme-B-分层评估缺失" class="headerlink" title="Theme B: 分层评估缺失"></a>Theme B: 分层评估缺失</h3><p><strong>涉及：R3-W4, R3-W5, R4-W4</strong></p>
+<p><strong>回答思路：</strong></p>
+<ol>
+<li><strong>直接承认这是一个好建议</strong>——不需要辩解，这确实是论文可以加强的地方。</li>
+<li><strong>如果你能在rebuttal前跑出head/mid/tail分层数据</strong>：直接把数据放进来，这是最有说服力的回应。按instance count把278类分成head(top 20%) / mid(middle 60%) / tail(bottom 20%)三组，报告各组mIoU。如果FEAST在tail类上相比Mask2Former提升更大，这就直接证明了MoE+RL对long-tail的有效性。</li>
+<li><strong>如果来不及跑实验</strong>：引用现有间接证据——(a) expert heatmap显示routing对不同场景有不同的专家分配；(b) 数据集统计已详尽分析了long-tail特性（91类≤5张图片，Supp）；承诺camera-ready补充完整分层分析。</li>
+<li><strong>你需要具体补什么</strong>：<ul>
+<li>一个head/mid/tail mIoU对比表（FEAST vs Mask2Former vs 其他1-2个baseline）</li>
+<li>可选：按overlap程度分组的mIoU（需要先定义overlap度量，如instance IoU between adjacent masks）</li>
+<li>可选：fine-grained similar pairs（如”番茄炒蛋” vs “番茄炒牛肉”）的混淆矩阵片段</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h3 id="Theme-C-方法创新度"><a href="#Theme-C-方法创新度" class="headerlink" title="Theme C: 方法创新度"></a>Theme C: 方法创新度</h3><p><strong>涉及：R1-W1, R3-W1</strong></p>
+<p><strong>回答思路：</strong></p>
+<ol>
+<li><strong>区分”使用已有组件”和”提出新的问题建模”</strong>：MoE和RL单独看都不新，但”把query-based decoding重新建模为MDP”这个问题formulation在分割领域没有先例。类比：Transformer的self-attention不是新的，但把它用于NLP/Vision是formulation创新。</li>
+<li><strong>强调具体的技术设计贡献</strong>（不是组件本身，而是它们之间的接口设计）：<ul>
+<li>Dual-reward解耦（task reward vs structure reward）——解决了”mask变好是因为query更好还是routing更好”的信用分配问题</li>
+<li>Stop-gradient routing——防止routing梯度污染query语义特征</li>
+<li>温度退火routing（训练soft→推理Top-1）——零额外推理开销</li>
+</ul>
+</li>
+<li><strong>不要过度反驳</strong>：可以温和地说”we acknowledge that individual components draw on established techniques, but the contribution lies in the MDP formulation and the system-level design”。</li>
+</ol>
+<hr>
+<h3 id="R2-W1-Slot-based语义未被利用"><a href="#R2-W1-Slot-based语义未被利用" class="headerlink" title="R2-W1: Slot-based语义未被利用"></a>R2-W1: Slot-based语义未被利用</h3><p><strong>回答思路：</strong></p>
+<ul>
+<li>这是一个<strong>误解澄清</strong>：slot-based标签设计是数据集层面的贡献，为未来下游任务（营养分析、食材识别、组合推理）预留结构化接口。FEAST是一个通用分割框架，故意不依赖特定标签结构。</li>
+<li>引用Supp Sec A.1原文中已有的说明。</li>
+<li>可以加一句：将slot信息作为FEAST输入（如text-guided分割）是有价值的未来方向。</li>
+</ul>
+<hr>
+<h3 id="R2-W2-KL系数和Dual-Critic权重灵敏度"><a href="#R2-W2-KL系数和Dual-Critic权重灵敏度" class="headerlink" title="R2-W2: KL系数和Dual Critic权重灵敏度"></a>R2-W2: KL系数和Dual Critic权重灵敏度</h3><p><strong>回答思路：</strong></p>
+<ul>
+<li>如果能补实验：β取{0.001, 0.005, 0.01, 0.05, 0.1}，λ_div/λ_bal各取3-5个值，做mIoU对比表。</li>
+<li>如果不能补：指出当前超参在DishSeg24k和FoodSeg103上都work（同一组参数跨数据集有效本身说明不敏感），承诺camera-ready补充。</li>
+</ul>
+<hr>
+<h3 id="R2-W3-炒菜占比-数据集偏差"><a href="#R2-W3-炒菜占比-数据集偏差" class="headerlink" title="R2-W3: 炒菜占比/数据集偏差"></a>R2-W3: 炒菜占比/数据集偏差</h3><p><strong>回答思路：</strong></p>
+<ul>
+<li><strong>实事求是</strong>：炒菜确实是中式校园/餐厅的主流烹饪方式，这个分布反映了真实场景。</li>
+<li>烹饪方式在标签中是次要维度（仅当同一食材组合有视觉可区分的不同烹饪方式时才标注，如蒸vs烧）。</li>
+<li>分割挑战来自278种食材组合的视觉多样性和空间overlap，不是来自烹饪方式差异。</li>
+<li>承诺将数据集定位从”real-world dining”调整为更准确的”real-world Chinese dining”。</li>
+<li><strong>不要声称覆盖了西餐</strong>。</li>
+</ul>
+<hr>
+<h3 id="R4-W3-数据集标注质量验证"><a href="#R4-W3-数据集标注质量验证" class="headerlink" title="R4-W3: 数据集标注质量验证"></a>R4-W3: 数据集标注质量验证</h3><p><strong>回答思路：</strong></p>
+<ul>
+<li>论文Sec 3.2已有完整描述：6名专家2个月pilot→15名标注员2个月生产→三级质控（自检+20%抽检/95%门槛+专家终审）。</li>
+<li>图片来源明确：3,493公开网络图片 + ZSFood 20,603张（ZSFood是已公开发布的数据集）。</li>
+<li>训练/测试：19,365/4,731。</li>
+<li>承诺数据集公开时附完整标注协议文档和license信息。</li>
+</ul>
+<hr>
+<h3 id="R4-W5-参数公平性"><a href="#R4-W5-参数公平性" class="headerlink" title="R4-W5: 参数公平性"></a>R4-W5: 参数公平性</h3><p><strong>回答思路：</strong></p>
+<ul>
+<li>直接给数据：FEAST(R50) = 65.04M/75.94 GFLOPs，Mask2Former(R50) = 44.02M/93.17 GFLOPs。参数多了~21M，但FLOPs反而少了~17。</li>
+<li>引用Fig 4：2-expert FEAST（参数更接近Mask2Former）已达52.79% mIoU（vs baseline 50.22%），说明即使在更小参数下也有增益。</li>
+<li>推理时无额外开销（stochastic关闭，routing退化为Top-1）。</li>
+</ul>
+<hr>
+<h3 id="R4-W6-MaskDINO对比"><a href="#R4-W6-MaskDINO对比" class="headerlink" title="R4-W6: MaskDINO对比"></a>R4-W6: MaskDINO对比</h3><p><strong>回答思路：</strong></p>
+<ul>
+<li>解释MaskDINO是检测+分割联合优化，与本文纯语义/实例分割设置有差异。</li>
+<li>承诺camera-ready补充。</li>
+<li>不要过多解释”为什么不比”——简单说明设置差异+承诺补就够了。</li>
+</ul>
+<hr>
+<h3 id="R4-W7-Table-3-4数值不一致"><a href="#R4-W7-Table-3-4数值不一致" class="headerlink" title="R4-W7: Table 3/4数值不一致"></a>R4-W7: Table 3/4数值不一致</h3><p><strong>回答思路：</strong></p>
+<ul>
+<li>直接承认是排版错误，mDice/mAcc在MoE-only行被互换了。</li>
+<li>明确指出哪个表的数值是正确的。</li>
+<li>强调结论不受影响。</li>
+<li>一两句话搞定，不要浪费篇幅。</li>
+</ul>
+<hr>
+<h3 id="R1-W2-计算开销"><a href="#R1-W2-计算开销" class="headerlink" title="R1-W2: 计算开销"></a>R1-W2: 计算开销</h3><p><strong>回答思路：</strong></p>
+<ul>
+<li>用Table 2数据直接回应：FEAST(R50) = 65.04M/75.94 GFLOPs，低于ED-AFormer(113.98M)、CGRSeg(200.76M)等。</li>
+<li>推理时：stochastic sampling关闭(a_k=μ_k)，routing退化为Top-1，无额外latency。</li>
+</ul>
+<hr>
+<h3 id="R1-W3-理论保证"><a href="#R1-W3-理论保证" class="headerlink" title="R1-W3: 理论保证"></a>R1-W3: 理论保证</h3><p><strong>回答思路：</strong></p>
+<ul>
+<li>承认RL-MoE目前缺乏convergence guarantee等形式化分析。</li>
+<li>但强调MDP建模本身是理论清晰的：state/action/reward/transition都有明确定义，reward design有明确的语义解释。</li>
+<li>指出query-based分割领域整体都是经验驱动的（Mask2Former/MaskDINO也没有理论收敛保证），FEAST在此基础上增加了MDP的结构化建模。</li>
+<li>形式化分析是有价值的未来方向。</li>
+</ul>
+<hr>
+<h3 id="R1-W4-R1-R1-泛化性和跨数据集增益"><a href="#R1-W4-R1-R1-泛化性和跨数据集增益" class="headerlink" title="R1-W4 / R1-R1: 泛化性和跨数据集增益"></a>R1-W4 / R1-R1: 泛化性和跨数据集增益</h3><p><strong>回答思路：</strong></p>
+<ul>
+<li>FoodSeg103上FEAST(R50)取得37.85% mIoU（+1.47% over Mask2Former），FEAST(Swin-B)取得50.26%（+2.92% over FDSNet）。</li>
+<li>这些增益在一个完全不同的数据集上获得，说明方法不是对DishSeg24k的过拟合。</li>
+<li>FoodSeg103是ingredient-level（不是dish-level），场景结构不同，能在此上获得一致增益说明MoE+RL的泛化能力。</li>
+<li>数据集确实以中式为主——这是设计选择，不是缺陷，已在论文中说明。</li>
+</ul>
+<h1 id="Dataset"><a href="#Dataset" class="headerlink" title="Dataset"></a>Dataset</h1><p>“DishSeg24k的设计目标是捕捉真实餐饮场景的compositional complexity（不是全球菜系普查）→ 中国餐饮场景正好提供了最极端的挑战 → stir-frying是默认值而非bias → 标注设计兼顾当前任务和未来可扩展性 → 标注质量有严格的多层质控保障 → 泛化性已通过FoodSeg103验证”</p>
+<h2 id="数据集范围与代表性（R1-W4-R2-W3）"><a href="#数据集范围与代表性（R1-W4-R2-W3）" class="headerlink" title="数据集范围与代表性（R1-W4+R2-W3）"></a>数据集范围与代表性（R1-W4+R2-W3）</h2><p>我们数据集DishSeg24k,为处理复杂餐饮场景中的密集语义分割，而手机的benchmark。中国餐饮场景被大量选择，是因为它具有极端的compositional complexity（共享容器、重叠菜品、混合食材），这恰恰是现有数据集缺失的。而且，我们也收集了部分西餐菜品，as shown in Fig.2, 有披萨、意面存在。既然能够在非常复杂的极端场景下处理的比较好，那么在简单的场景也不在话下。而且我们也在FoodSeg103数据集上进行了泛化(Table.6)，真呢个证明方法和数据集的设计不受菜系限制。</p>
+<p>对于默认类别为stir-frying,是作为食材组合下的烹饪方式的默认值，也就是<code>MeatOnly</code>,<code>MeatVeg</code>,<code>Vegetable</code>中（共包含260个类别）。245/260类的stir-frying不代表菜品同质——stir-frying是烹饪方式的默认值（如同英语数据集不标注”typed in English”），278个类的区分维度是<strong>ingredient composition</strong>（肉类×蔬菜×主食的组合），不是烹饪方法。引用补充材料Table 2和标注协议第(iv)条作为依据。</p>
+<p>DishSeg24k的长尾分布和密集共现已在Fig 3和补充材料中详细刻画.</p>
+<h2 id="标注设计与语义扩展性（R2-W1）"><a href="#标注设计与语义扩展性（R2-W1）" class="headerlink" title="标注设计与语义扩展性（R2-W1）"></a>标注设计与语义扩展性（R2-W1）</h2><p>As mentioned in Supplementary Sec.1, “although our current method does not use ingredient-level semantics, DishSeg24k is intentionally designed as a semantically extensible dataset whose labels preserve compositional structure for future extensions”.</p>
+<p>DishSeg24k提供了两层贡献：(i) pixel-level dish masks用于当前的segmentation任务；(ii) slot-based compositional labels为未来的compositional reasoning、text-informed food understanding、nutrition analysis等下游任务预留接口。FEAST聚焦于segmentation本身的query refinement优化，slot-based语义属于dataset的extensibility价值。两者是互补关系，不是依赖关系。</p>
+<h2 id="标注流程质量控制"><a href="#标注流程质量控制" class="headerlink" title="标注流程质量控制"></a>标注流程质量控制</h2><p>As mentioned in Main Sec.3.2, 我们给出了详细的质控流程（包含了 annotator agreement， QC control）至于</p>
+<p>对于ZSFood re-annotation，我们完全丢弃了ZSFood的原始bounding box标注，我们没有reuse其原用的标签以及标注信息，而是在我们的统一层次化标注协议下进行了<strong>全新的pixel-level polygon mask标注</strong>。这不是简单的re-labeling，而是从detection标注到dense segmentation标注的完整重建。</p>
+</div><div class="post-end"><div class="post-prev"><a href="/2026/06/02/2026-6-2/" title="上一篇文章"><i class="fa-solid fa-chevron-left fa-lg"></i></a></div><div class="post-next"><a href="/2026/05/29/2026-5-29/" title="下一篇文章"><i class="fa-solid fa-chevron-right fa-lg"></i></a></div></div></article><div class="comment" id="comment"><script src="https://giscus.app/client.js" data-repo="SchwertLin/SwertLin_Blog_Comment" data-repo-id="R_kgDONXjrCQ" data-category="Announcements" data-category-id="DIC_kwDONXjrCc4Cky9X" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="zh-CN" crossorigin="anonymous" async="async"></script></div><div id="post-toc"><aside class="toc-aside"><div class="toc-title"><span><i class="fa-solid fa-paw"></i>目录</span></div><div class="toc-container" id="toc-body"><ol class="toc-content"><li class="toc-content-item toc-content-level-1"><a class="toc-content-link" href="#rebuttal"><span class="toc-content-number">1.</span> <span class="toc-content-text">rebuttal</span></a><ol class="toc-content-child"><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#R1-6mdm-%E2%80%94-Borderline-3-Confidence-3"><span class="toc-content-number">1.0.1.</span> <span class="toc-content-text">R1 (6mdm) — Borderline (3), Confidence: 3</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#R2-v8iJ-%E2%80%94-Weak-Accept-4-Confidence-1"><span class="toc-content-number">1.0.2.</span> <span class="toc-content-text">R2 (v8iJ) — Weak Accept (4), Confidence: 1</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#R3-29qj-%E2%80%94-Accept-5-Confidence-3"><span class="toc-content-number">1.0.3.</span> <span class="toc-content-text">R3 (29qj) — Accept (5), Confidence: 3</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#R4-DuGi-%E2%80%94-Borderline-3-Confidence-2"><span class="toc-content-number">1.0.4.</span> <span class="toc-content-text">R4 (DuGi) — Borderline (3), Confidence: 2</span></a></li></ol></li><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#%E4%BA%8C%E3%80%81%E9%97%AE%E9%A2%98%E5%BD%92%E7%B1%BB%E4%B8%8E%E5%85%B1%E7%8E%B0%E5%88%86%E6%9E%90"><span class="toc-content-number">1.1.</span> <span class="toc-content-text">二、问题归类与共现分析</span></a></li><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#%E4%B8%89%E3%80%81%E5%9B%9E%E7%AD%94%E7%BB%93%E6%9E%84%E5%BB%BA%E8%AE%AE%EF%BC%9A%E6%B7%B7%E5%90%88%E5%BC%8F%E6%9C%80%E4%BC%98"><span class="toc-content-number">1.2.</span> <span class="toc-content-text">三、回答结构建议：混合式最优</span></a></li><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#%E5%9B%9B%E3%80%81%E6%AF%8F%E6%9D%A1%E9%97%AE%E9%A2%98%E7%9A%84%E5%9B%9E%E7%AD%94%E6%80%9D%E8%B7%AF"><span class="toc-content-number">1.3.</span> <span class="toc-content-text">四、每条问题的回答思路</span></a><ol class="toc-content-child"><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#Theme-A-RL%E5%A2%9E%E7%9B%8A%E5%B0%8F-RL%E8%A2%ABoverclaim"><span class="toc-content-number">1.3.1.</span> <span class="toc-content-text">Theme A: RL增益小 &#x2F; RL被overclaim</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#Theme-B-%E5%88%86%E5%B1%82%E8%AF%84%E4%BC%B0%E7%BC%BA%E5%A4%B1"><span class="toc-content-number">1.3.2.</span> <span class="toc-content-text">Theme B: 分层评估缺失</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#Theme-C-%E6%96%B9%E6%B3%95%E5%88%9B%E6%96%B0%E5%BA%A6"><span class="toc-content-number">1.3.3.</span> <span class="toc-content-text">Theme C: 方法创新度</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#R2-W1-Slot-based%E8%AF%AD%E4%B9%89%E6%9C%AA%E8%A2%AB%E5%88%A9%E7%94%A8"><span class="toc-content-number">1.3.4.</span> <span class="toc-content-text">R2-W1: Slot-based语义未被利用</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#R2-W2-KL%E7%B3%BB%E6%95%B0%E5%92%8CDual-Critic%E6%9D%83%E9%87%8D%E7%81%B5%E6%95%8F%E5%BA%A6"><span class="toc-content-number">1.3.5.</span> <span class="toc-content-text">R2-W2: KL系数和Dual Critic权重灵敏度</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#R2-W3-%E7%82%92%E8%8F%9C%E5%8D%A0%E6%AF%94-%E6%95%B0%E6%8D%AE%E9%9B%86%E5%81%8F%E5%B7%AE"><span class="toc-content-number">1.3.6.</span> <span class="toc-content-text">R2-W3: 炒菜占比&#x2F;数据集偏差</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#R4-W3-%E6%95%B0%E6%8D%AE%E9%9B%86%E6%A0%87%E6%B3%A8%E8%B4%A8%E9%87%8F%E9%AA%8C%E8%AF%81"><span class="toc-content-number">1.3.7.</span> <span class="toc-content-text">R4-W3: 数据集标注质量验证</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#R4-W5-%E5%8F%82%E6%95%B0%E5%85%AC%E5%B9%B3%E6%80%A7"><span class="toc-content-number">1.3.8.</span> <span class="toc-content-text">R4-W5: 参数公平性</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#R4-W6-MaskDINO%E5%AF%B9%E6%AF%94"><span class="toc-content-number">1.3.9.</span> <span class="toc-content-text">R4-W6: MaskDINO对比</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#R4-W7-Table-3-4%E6%95%B0%E5%80%BC%E4%B8%8D%E4%B8%80%E8%87%B4"><span class="toc-content-number">1.3.10.</span> <span class="toc-content-text">R4-W7: Table 3&#x2F;4数值不一致</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#R1-W2-%E8%AE%A1%E7%AE%97%E5%BC%80%E9%94%80"><span class="toc-content-number">1.3.11.</span> <span class="toc-content-text">R1-W2: 计算开销</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#R1-W3-%E7%90%86%E8%AE%BA%E4%BF%9D%E8%AF%81"><span class="toc-content-number">1.3.12.</span> <span class="toc-content-text">R1-W3: 理论保证</span></a></li><li class="toc-content-item toc-content-level-3"><a class="toc-content-link" href="#R1-W4-R1-R1-%E6%B3%9B%E5%8C%96%E6%80%A7%E5%92%8C%E8%B7%A8%E6%95%B0%E6%8D%AE%E9%9B%86%E5%A2%9E%E7%9B%8A"><span class="toc-content-number">1.3.13.</span> <span class="toc-content-text">R1-W4 &#x2F; R1-R1: 泛化性和跨数据集增益</span></a></li></ol></li></ol></li><li class="toc-content-item toc-content-level-1"><a class="toc-content-link" href="#Dataset"><span class="toc-content-number">2.</span> <span class="toc-content-text">Dataset</span></a><ol class="toc-content-child"><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#%E6%95%B0%E6%8D%AE%E9%9B%86%E8%8C%83%E5%9B%B4%E4%B8%8E%E4%BB%A3%E8%A1%A8%E6%80%A7%EF%BC%88R1-W4-R2-W3%EF%BC%89"><span class="toc-content-number">2.1.</span> <span class="toc-content-text">数据集范围与代表性（R1-W4+R2-W3）</span></a></li><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#%E6%A0%87%E6%B3%A8%E8%AE%BE%E8%AE%A1%E4%B8%8E%E8%AF%AD%E4%B9%89%E6%89%A9%E5%B1%95%E6%80%A7%EF%BC%88R2-W1%EF%BC%89"><span class="toc-content-number">2.2.</span> <span class="toc-content-text">标注设计与语义扩展性（R2-W1）</span></a></li><li class="toc-content-item toc-content-level-2"><a class="toc-content-link" href="#%E6%A0%87%E6%B3%A8%E6%B5%81%E7%A8%8B%E8%B4%A8%E9%87%8F%E6%8E%A7%E5%88%B6"><span class="toc-content-number">2.3.</span> <span class="toc-content-text">标注流程质量控制</span></a></li></ol></li></ol></div></aside><div class="toc-blank" onclick="tocToggle()"></div></div><script type="text/x-mathjax-config">MathJax.Hub.Config({
+  tex2jax: {
+    inlineMath: [ ['$','$'], ["\\(","\\)"]  ],
+    displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+    processEscapes: true,
+    skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+  }
+});
+MathJax.Hub.Queue(function() {
+  var all = MathJax.Hub.getAllJax(), i;
+  for(i=0; i < all.length; i += 1) {
+    all[i].SourceElement().parentNode.className += ' has-jax';
+  }
+});
+</script><script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.8/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async="async"></script></div></div><div id="tool-bar"><div id="tool-bar-main"><div id="tool-toggle" onclick="toolToggle()" title="设置"><i class="fa-solid fa-gear"></i></div><div id="toc-toggle" onclick="tocToggle()" title="目录"><i class="fa-solid fa-list-ul"></i></div><div id="go-to-comment" onclick="gotoComment()" title="评论"><i class="fa-regular fa-message fa-flip-horizontal"></i></div><div id="back-to-top" onclick="scrollToTop()" title="返回顶部"><i class="fa-solid fa-chevron-up"></i></div></div><div id="tool-bar-more" style="display: none;"><div id="darkmode-switch" onclick="darkmodeSwitch()" title="深色模式"><i class="fa-solid fa-circle-half-stroke"></i></div><div id="font-size-increase" onclick="fontSizeIncrease()" title="放大字体"><i class="fa-solid fa-plus"></i></div><div id="font-size-decrease" onclick="fontSizeDecrease()" title="缩小字体"><i class="fa-solid fa-minus"></i></div></div></div><div id="search-panel"><div class="search-container"><div class="search-head"><div class="search-title"><span><i class="fa-solid fa-paw"></i>搜索</span></div><div class="search-close-btn" onclick="toggleSearchWindow()"><i class="fa-regular fa-circle-xmark"></i></div></div><div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input id="search-input" type="text" placeholder="请输入需要搜索的内容……" value=""/></div><div class="search-body"><div id="search-count">匹配结果数: </div><div id="search-result"></div><div id="search-result-empty">未搜索到匹配的文章。</div></div></div></div><footer><div class="footer-content"><div class="copyright-info"><i class="fa-regular fa-copyright fa-xs"></i><span>2022 - 2026 </span><a href="/about">Schwertlilien</a><i class="fa-solid fa-cat fa-sm"></i><span>Powered by </span><a href="https://hexo.io/" target="_blank">Hexo</a><span> &amp; </span><a href="https://github.com/chanwj/hexo-theme-meow" target="_blank" title="v2.1.0">Theme Meow</a></div><div class="pageview-site"><span id="busuanzi_container_site_pv">总访问量 : <span id="busuanzi_value_site_pv"><i class="fa-solid fa-spinner"></i></span></span><span id="busuanzi_container_site_uv">总访客数 : <span id="busuanzi_value_site_uv"><i class="fa-solid fa-spinner"></i></span></span></div></div></footer>
+<script>const GLOBAL_CONFIG = {
+  comment: { theme: 'preferred_color_scheme'}
+}
+</script>
+<script src="/js/third-party/darkmode.js"></script>
+<script>var options = {
+  dark: '/css/darkmode.css',
+  startAt: '24:00',
+  endAt: '06:00',
+  checkSystemScheme: 'false',
+  saveOnToggle: 'true'
+};
+var darkMode = new DarkMode(options);
+// change comment theme synchronously 同步修改评论区主题
+if (darkMode.getMode() == "dark" && (true || true)) {
+  if (document.getElementById('comment')) {
+    document.getElementById('comment').getElementsByTagName('script')[0].setAttribute('data-theme', 'noborder_dark');
+  }
+}
+</script><script>if (localStorage.getItem('font-size')) {
+  document.querySelector('.post-content').style.fontSize = localStorage.getItem('font-size') + 'px';
+}
+</script>
+<script src="/js/theme/tool-bar.js"></script>
+
+
+<script src="/js/theme/menu.js"></script>
+<script src="/js/theme/article-views.js" defer="defer"></script>
+<script src="/js/third-party/clipboard.min.js"></script>
+
+
+<script src="/js/theme/copy.js"></script>
+<script>copyCode();
+</script>
+<script src="/js/jquery-3.7.1.min.js"></script>
+
+
+<script src="/js/theme/search.js"></script>
+<script>searchFunc('/search.xml', 'search-input', 'search-result');
+</script></body></html>
